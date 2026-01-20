@@ -1,0 +1,738 @@
+---
+title: "Math 359 - Assignment 6"
+author: "Donald 'DJ' Berry"
+date: "June 29, 2021"
+output:
+  pdf_document:
+    toc: yes
+  html_document:
+    df_print: paged
+    toc: yes
+  html_notebook: default
+  word_document: default
+---
+
+\newpage
+
+# Setup and Running
+This R notebook requires formatR, and the first chunk includes code for importing and, if necessary, installing this library. The install code is commented out by default.
+
+If no code appears after opening the .RMD file in RStudio, it is likely there is an encoding problem. This should be fixed by navigating to File > Reopen with encoding and in the window that appears selecting "UTF-8" before clicking Ok. The notebook should reload with all content. Additionally, individual chunks can be run independently of one another, although I recommend running the entire notebook at least once to ensure all the necessary functions and variables have been loaded.
+
+```{r}
+## Import and Install necessary libraries
+# install.packages("formatR")     # Install the formatR library package if needed
+library(formatR)                  # Import formatR
+```
+
+
+```{r echo=TRUE}
+# Make R code wrap throughout the document
+library(knitr)
+opts_chunk$set(tidy.opts=list(width.cutoff=60),tidy=TRUE)
+```
+
+\newpage
+
+# Chapter 4
+
+## Problem 4.1
+
+### Part a)
+
+```{r}
+# Add data to dataframe
+Aids_df = data.frame(
+  year = c(1984, 1984, 1984, 1984, 1985, 1985, 1985, 1985, 1986, 1986, 1986, 1986, 1987, 1987, 1987, 1987, 1988, 1988, 1988, 1988),
+  quarter = c(1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4),
+  cases = c(1, 6, 16, 23, 27, 39, 31, 30, 43, 51, 63, 70, 88, 97, 91, 104, 110, 113, 149, 159)
+)
+
+# Plot case numbers against time period
+plot(c(1:20), Aids_df$cases, "l")
+```
+
+After plotting the data, we see that case numbers increased during the time period 1984 to 1988.
+
+### Part b)
+
+We can plot the data using the transforms
+$$
+\log y_i, \quad \log i
+$$
+
+by performing the calculations inside the plot function.
+
+```{r}
+# Plot log(case numbers) against log(time period)
+plot( log( c(1:20) ), log( Aids_df$cases ), "l")
+```
+
+Here we still see the steady increase, but the x and y axes have been rescaled, and much of the movement in the data has been shifted to the top right quarter of the plot.
+
+### Part c)
+
+Because we are creating a general linear model using the Poisson distribution, we must assume that the counts of Aids cases in each quarter, the $Y_i$s, are independent and that they follow a Poisson distribution. Using the given log-link function, we can find,
+
+$$
+\begin{aligned}
+g(\lambda_i) &= \log(\lambda_i) = \beta_1 + \beta_2 x_i\\
+\\
+&\Downarrow\\
+\\
+\lambda_i &= \exp( \beta_1 + \beta_2 x_i )\\
+\\
+&= \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} ) &(1)
+\end{aligned}
+$$
+
+where $\boldsymbol{ x }^T_i = \big[1, \ x_i \big]$ and $\boldsymbol{\beta}^T = \big[ \beta_1,\ \beta_2 \big]$. Then,
+
+$$
+\begin{aligned}
+\frac{ \partial \mu_i}{ \partial \eta_i} &= \frac{ \partial \lambda_i}{ \partial \boldsymbol{x}^T_i \boldsymbol{\beta} }\\
+\\
+&= \frac{ \partial }{ \partial \boldsymbol{x}^T_i \boldsymbol{\beta} } \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} )\\
+\\
+&= \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} ) &(2)
+\end{aligned}
+$$
+
+Since we are working with a Poisson random variable, $\text{Var}(Y_i) = E(Y_i) = \lambda_i$. This coupled with the above expression of the partial derivative can be used with fromula 4.23 to find $w_{ii}$.
+
+$$
+\begin{aligned}
+w_{ii} &= \frac{1}{\text{var}(Y_i)} \bigg( \frac{ \partial \mu_i}{ \partial \eta_i} \bigg)^2\\
+\\
+&= \frac{1}{\lambda_i} \big[ \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} ) \big]^2 &\text{by (2)}\\
+\\
+&= \frac{1}{\exp( \boldsymbol{x}^T_i \boldsymbol{\beta} )} \big[ \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} ) \big]^2 &\text{by (1)}\\
+\\
+&= \exp( \boldsymbol{x}^T_i \boldsymbol{\beta} ) &(3)\\
+\end{aligned}
+$$
+
+Then, using $\boldsymbol{b}$ as the estimate of $\boldsymbol{\beta}$, by 4.24 we have
+
+$$
+\begin{aligned}
+z_i &= \sum_{k=1}^p x_{ik}b_k^{(m-1)} + (y_i - \mu_i) \bigg( \frac{ \partial \eta_i}{ \partial \mu_i} \bigg)\\
+\\
+&= \boldsymbol{x}^T_i \boldsymbol{b}^{(m-1)} + \big[ y_i - \exp( \boldsymbol{x}^T_i \boldsymbol{b} ) \big]\bigg( \frac{1}{\exp( \boldsymbol{x}^T_i \boldsymbol{b} )} \bigg)\\
+\\
+&= \boldsymbol{x}^T_i \boldsymbol{b}^{(m-1)} + \frac{y_i}{\exp( \boldsymbol{x}^T_i \boldsymbol{b} )} - 1
+\end{aligned}
+$$
+
+Thus we have the following pieces to use in creating our model:
+
+$$
+\begin{aligned}
+\mathbf{X} &= 
+\begin{bmatrix}
+1 & \log(1) \\
+1 & \log(2) \\
+\vdots & \vdots \\
+1 & \log(20)
+\end{bmatrix}\\
+\\
+\mathbf{W} &=
+\begin{bmatrix}
+\exp( \boldsymbol{x}^T_1 \boldsymbol{b} ) & 0 & ... & 0\\
+0 & \exp( \boldsymbol{x}^T_2 \boldsymbol{b} ) & ... & 0\\
+\vdots & \vdots & &\vdots \\
+0 & 0 & ... & \exp( \boldsymbol{x}^T_{20} \boldsymbol{b} ) \\
+\end{bmatrix}\\
+\\
+z_i &= \boldsymbol{x}^T_i \boldsymbol{b}^{(m-1)} + \frac{y_i}{\exp( \boldsymbol{x}^T_i \boldsymbol{b} )} - 1
+\end{aligned}
+$$
+We can now use the following code to create the desired model.
+
+```{r}
+# Parameters
+b.1 = 1 # Initial guess for beta_1
+b.2 = 2 # Initial guess for beta_2
+d = 5 
+dtest = .001 
+
+
+# Construct X matrix
+ones = rep(1, length(Aids_df$cases))
+x_values = log(1:length(Aids_df$cases))
+X = matrix( c(ones, x_values), ncol = 2)
+
+# Specify y
+y = Aids_df$cases
+
+# Perform GLM
+b.cur = matrix(c(b.1, b.2), nrow = 2, ncol = 1)
+b = b.cur
+
+while (d > dtest){
+  W.cur = diag( exp((X %*% b.cur)[,1]) )
+  z.cur = X %*% b.cur - 1 + y/( exp(X %*% b.cur) )
+  J.cur = t(X) %*% W.cur %*% X
+  b.nxt = solve(J.cur) %*% t(X) %*% W.cur %*% z.cur
+  d = max(abs(b.nxt - b.cur))
+  b.cur = b.nxt
+  b = cbind(b, b.cur)
+}
+
+# Calculate variance-covariance matrix
+J.cur.inv = solve(J.cur)
+
+# Prep dataframe for output
+final_b_col = length(b[1,])
+df_results = data.frame(
+  Estimate = c("Beta 1 Estimate", "Beta 2 Estimate"),
+  Beta_Estimates = c(b[,final_b_col]),
+  Est_Std_Error = c(sqrt(J.cur.inv[1,1]), sqrt(J.cur.inv[2,2]) )
+)
+
+# Output Iterations
+b
+```
+
+From the above, we see that it takes seven iterations to arrive at the final beta estimates. Outputting the final estimates with their associated estimated standard errors, we see the following:
+
+```{r echo=FALSE}
+df_results
+```
+
+
+### Part d)
+
+We can create a similar model using R's builtin glm function.
+
+```{r}
+# Create Poisson GLM with log-link
+m = glm(Aids_df$cases ~ log(c(1:length(Aids_df$cases)) ), family = poisson(link = "log"))
+summary(m)
+```
+
+Looking at the summary, we can see that both the estimates for the beta values and their associated standard errors are nearly identical to the ones we generated from first principles.
+
+
+\newpage
+
+## Problem 4.2 
+
+```{r}
+# Add data
+leuk_df = data.frame(
+  survival_time = c(65, 156, 100, 134, 16, 108, 121, 4, 39, 143, 56, 26, 22, 1, 1, 5, 65),
+  wbc = c(3.36, 2.88, 3.63, 3.41, 3.78, 4.02, 4, 4.23, 3.73, 3.85, 3.97, 4.51, 4.54, 5, 5, 4.72, 5)
+)
+```
+
+### Part a)
+
+Plotting the data as presented in the table gives us the following.
+```{r}
+plot(leuk_df$wbc, leuk_df$survival_time)
+```
+
+Once we note the difference in scales between the x and y axes, we see there seems to be a sharp, downward trend to the data. This seems to support the use of the Exponential distribution later in the problem. While we will be working with the data in its transformed state, it might be informative to examine the data as it was pre-transformation. Letting $a$ represent the raw, pre-converted values and $b$ the values as presented in the table, we can find a conversion formula as follows:
+
+$$
+\begin{aligned}
+\log_{10}a &= b\\
+\\
+\frac{\ln a}{\ln 10} &= b\\
+\\
+\ln a &= b \ln 10\\
+\\
+\ln a &= \ln 10^b\\
+\\
+a &= 10^b
+\end{aligned}
+$$
+
+Plotting the data with the above calculation incorporated gives us
+
+```{r}
+plot(10^leuk_df$wbc, leuk_df$survival_time)
+```
+
+This emphasizes that there is a gathering of points closer to the Y-axis, with points growing more sparse and, generally, getting closer to the X-axisas as one moves to the right.
+
+
+
+### Part b)
+
+$$
+\begin{aligned}
+E(Y_i) &= \exp(\beta_1 + \beta_2 x_i) \text{ and } E(Y_i) = \mu_i \\
+\\
+&\Downarrow\\
+\\
+\mu_i &= \exp(\beta_1 + \beta_2 x_i)\\
+\\
+\ln \mu_i &= \beta_1 + \beta_2 x_i\\
+\\
+\therefore \quad g(\mu_i) &= \ln \mu_i = \boldsymbol{x}_i^T \boldsymbol{\beta}
+\end{aligned}
+$$
+
+Thus the link function appropriate for this case is $g(\mu_i) = \ln \mu_i$.
+
+### Part c)
+
+Because we are given that Y is an Exponential random variable, if we can show that this distribution is part of the exponential family, we will be able to use that family's properties to quickly find the expected value and variance of Y. Rearranging the given pdf gives the following.
+
+$$
+\begin{aligned}
+f(y:\theta) &= \theta e^{-y \, \theta}\\
+\\
+&= e^{\ln \theta} e^{-y \, \theta}\\
+\\
+&= e^{-y \, \theta \ + \ \ln \theta }\\
+\\
+&= e^{y \, (-\theta) \ + \ \ln \theta + 0*y}\\
+\\
+\end{aligned}
+$$
+
+Therefore the Exponential distribution is part of the Exponential family, and it has canonical form with
+
+$$
+a(y) = y, \quad b(\theta) = -\theta, \quad c \,(\theta) = \ln \theta, \quad d(y) = 0
+$$
+
+Using the formulas for expectation and variance of Exponential family random variables, we get
+
+$$
+\begin{aligned}
+E[Y] &= \frac{-c\,'(\theta)}{b\,'(\theta)} \\
+\\
+&= \frac{-(\ln \theta)'}{(-\theta)'}\\
+\\
+&= \frac{-1/\theta}{-1} \\
+\\
+&= \frac{1}{\theta}\\
+\\
+Var(Y) &= \frac{b\,''(\theta)c\,'(\theta)-c\,''(\theta)b\,'(\theta)}{[b\,'(\theta)]^3}\\
+\\
+&= \frac{(-\theta)''(\ln \theta)'-(\ln \theta)''(-\theta)'}{\big[(-\theta)'\big]^3}\\
+\\
+&= \frac{0 - (1/\theta^2)(-1)}{(-1)^3}\\
+\\
+&= \frac{1}{\theta^2}\\
+\end{aligned}
+$$
+
+
+$$
+\therefore \quad E[Y] = \frac{1}{\theta} \text{ and } Var(Y) = \frac{1}{\theta^2} \text{ as stated.}
+$$
+
+
+### Part d)
+
+To build the model from first principles, we begin by finding $w_{ii}$.
+
+$$
+\begin{aligned}
+w_{ii} &= \frac{1}{\text{var}(Y_i)} \bigg( \frac{\partial \mu_i}{\partial \eta_i} \bigg)^2 &\text{by 4.23}\\
+\\
+\frac{1}{\text{var}(Y_i)} &= \frac{1}{1/\theta^2} &\text{from part c)}\\
+\\
+&= \frac{1}{(1/\theta)^2}\\
+\\
+&= \frac{1}{(E[Y_i])^2} &\text{from part c)}\\
+\\
+&= \frac{1}{\big[\exp(\boldsymbol{x}_i^T \boldsymbol{\beta})\big]^2} &\text{from part b)}\\
+\\
+\frac{\partial \mu_i}{\partial \eta_i} &= \frac{\partial}{\partial \boldsymbol{x}_i^T \boldsymbol{\beta}} \ \exp(\boldsymbol{x}_i^T \boldsymbol{\beta}) &\text{from part b)}\\
+\\
+&= \exp(\boldsymbol{x}_i^T \boldsymbol{\beta}) \\
+\\
+&\Downarrow\\
+\\
+w_{ii} &= \frac{1}{\big[\exp(\boldsymbol{x}_i^T \boldsymbol{\beta})\big]^2} \big[ \exp(\boldsymbol{x}_i^T \boldsymbol{\beta}) \big]^2\\
+\\
+&= 1\\
+\\
+\therefore \quad w_{ii} &= 1
+\end{aligned}
+$$
+
+We next find $z_i$:
+$$
+\begin{aligned}
+z_i &= \sum_{k=1}^p x_{ik}b_k^{(m-1)} + (y_i - \mu_i) \bigg( \frac{\partial \eta_i}{\partial \mu_i} \bigg) &\text{by 4.24} \\
+\\
+&= \boldsymbol{x}_i^T \boldsymbol{b}^{(m-1)} + \big[y_i - \exp(\boldsymbol{x}_i^T \boldsymbol{\beta})\big] * \bigg( \frac{\partial \mu_i}{\partial \eta_i} \bigg)^{-1} &\text{from a) and b)}\\
+\\
+&= \boldsymbol{x}_i^T \boldsymbol{b}^{(m-1)} + \big[y_i - \exp(\boldsymbol{x}_i^T \boldsymbol{\beta})\big] * \big[ \exp(\boldsymbol{x}_i^T \boldsymbol{\beta}) \big]^{-1} &\text{from c)}\\
+\\
+&= \boldsymbol{x}_i^T \boldsymbol{b}^{(m-1)} + \big[y_i - \exp(\boldsymbol{x}_i^T \boldsymbol{\beta})\big] * \frac{1}{\exp(\boldsymbol{x}_i^T \boldsymbol{\beta})} \\
+\\
+\therefore \quad z_i &= \boldsymbol{x}_i^T \boldsymbol{b}^{(m-1)} + \frac{y_i}{\exp(\boldsymbol{x}_i^T \boldsymbol{\beta})} - 1
+\end{aligned}
+$$
+
+We therefore have the following pieces:
+
+$$
+\begin{aligned}
+w_{ii} &= 1\\
+\\
+\boldsymbol{W} &= 
+\begin{bmatrix}
+1 & 0 & ... & 0 \\
+0 & 1 & ... & 0 \\
+\vdots & \vdots & & \vdots \\
+0 & 0 & ... & 1
+\end{bmatrix}\\
+\\
+\boldsymbol{X} &= 
+\begin{bmatrix}
+1 & x_1 \\
+1 & x_2 \\
+\vdots & \vdots \\
+1 & x_n
+\end{bmatrix}\\
+\\
+z_i &= \boldsymbol{x}_i^T \boldsymbol{b}^{(m-1)} + \frac{y_i}{\exp(\boldsymbol{x}_i^T \boldsymbol{\beta})} - 1, \quad \boldsymbol{x}_i^T = \big[1, x_i \big]
+\end{aligned}
+$$
+
+We can thus create the desired model using the below code.
+
+```{r}
+# Parameters
+b.1 = 1 # Initial guess for beta_1
+b.2 = 1 # Initial guess for beta_2
+d = 5 
+dtest = .001 
+
+
+# Construct X matrix
+ones = rep(1, length(leuk_df$survival_time))
+x_values = log(1:length(leuk_df$survival_time))
+X = matrix( c(ones, leuk_df$wbc), ncol = 2)
+
+# Specify y
+y = leuk_df$survival_time
+
+# Perform GLM
+b.cur = matrix(c(b.1, b.2), nrow = 2, ncol = 1)
+b = b.cur
+
+while (d > dtest){
+  W.cur = diag( rep(1, length(leuk_df$wbc)) )
+  z.cur = X %*% b.cur - 1 + y/( exp(X %*% b.cur) )
+  J.cur = t(X) %*% W.cur %*% X
+  b.nxt = solve(J.cur) %*% t(X) %*% W.cur %*% z.cur
+  d = max(abs(b.nxt - b.cur))
+  b.cur = b.nxt
+  b = cbind(b, b.cur)
+}
+
+# Calcualte variance-covariance matrix
+J.cur.inv = solve(J.cur)
+
+# Prep dataframe for output
+final_b_col = length(b[1,])
+df_results = data.frame(
+  Estimate = c("Beta 1 Estimate", "Beta 2 Estimate"),
+  Beta_Estimates = c(b[,final_b_col]),
+  Est_Std_Error = c(sqrt(J.cur.inv[1,1]), sqrt(J.cur.inv[2,2]) )
+)
+
+# Output Iterations
+df = data.frame(
+  Number_Iterations = c(length(b[1,]), " "),
+  Beta_Estimates = c(b[1,length(b[1,])], b[2,length(b[1,])]),
+  Estimated_Standard_Error = c(sqrt(J.cur.inv[1,1]), sqrt(J.cur.inv[2,2]))
+)
+df
+```
+
+We can create a similar model using R's builtin glm function.
+
+
+```{r}
+# Create glm using Gamma family and log-link
+m = glm(leuk_df$survival_time ~ leuk_df$wbc, family = Gamma(link = "log"))
+
+# Create summary of the model; dispersion = 1 changes Gamma to Exponential
+summary(m, dispersion = 1)
+```
+
+After creating both models, we see that the estimated intercepts and the estimated standard errors for both are nearly identical.
+
+\newpage
+
+# Chapter 7: Verify Example 7.3 Results
+
+Importing the data and then plotting it with dose along the x-axis and the proportion killed along the y-axis returns a result quite similar to that found in the chapter.
+
+```{r}
+# Add data
+beetle_mort_df = data.frame(
+  dose.x = c(1.6907, 1.7242, 1.7552, 1.7842, 1.8113, 1.8369, 1.861, 1.8839),
+  number.n = c(59, 60, 62, 56, 63, 59, 62, 60),
+  killed.y = c(6, 13, 18, 28, 52, 53, 61, 60)
+)
+
+plot(beetle_mort_df$dose.x, beetle_mort_df$killed.y/beetle_mort_df$number.n)
+```
+
+Since we are working with grouped data, and each group is made up of a series of Bernoulli trials where we are interested in counting the number of deaths, the Binomial distribution is arguably the most appropriate for this data. Letting $\pi_i$ be the probability of a beetle dying, we know from section 3.2.3 that the Binomial distribution is part of the exponential family with canonical form as follows:
+
+$$
+\begin{aligned}
+f(y_i; \, \pi_i) &= {n_i \choose y_i} \pi_i^{\pi_i}(1-\pi)^{n_i - \pi_i} \\
+\\
+&= \exp \bigg[ y_i \log \pi_i - y_i \log(1-\pi_i) + n \log(1-\pi_i) + \log{n_i \choose y_i} \bigg]\\
+\\
+&= \exp \bigg[ y_i \log \frac{\pi_i}{1-\pi_i} + n \log(1-\pi_i) + \log{n_i \choose y_i} \bigg] \\
+\end{aligned}
+$$
+
+$$
+a \, (y_i) = y_i, \quad b \, (\pi_i) = \log \frac{\pi_i}{1-\pi_i}, \quad c \, (\pi_i) = n \log(1-\pi_i), \quad d(y_i) = \log{n_i \choose y_i}
+$$
+
+We can therefore use GLM since the $Y_i$s all have canonical form, depend on the single parameter $\pi_i$, and are all Binomial. Looking to the natural parameter, we can use as our log-link function
+
+$$
+\log \frac{\pi_i}{1-\pi_i} = \beta_1 + \beta_2 x_i \quad \quad \text{(1)}
+$$
+
+Note that solving this expression for $\pi_i$ gives us the logistic model presented in the example.
+
+$$
+\begin{aligned}
+\log \frac{\pi_i}{1-\pi_i} &= \beta_1 + \beta_2 x_i \\
+\\
+\frac{\pi_i}{1-\pi_i} &= \exp ( \beta_1 + \beta_2 x_i ) \\
+\\
+\pi_i &= (1-\pi_i) \exp ( \beta_1 + \beta_2 x_i ) \\
+\\
+\pi_i &= \exp ( \beta_1 + \beta_2 x_i ) - \pi_i \exp ( \beta_1 + \beta_2 x_i ) \\
+\\
+\pi_i + \pi_i \exp ( \beta_1 + \beta_2 x_i ) &= \exp ( \beta_1 + \beta_2 x_i ) \\
+\\
+\pi_i \big[ 1 + \exp ( \beta_1 + \beta_2 x_i ) \big] &= \exp ( \beta_1 + \beta_2 x_i ) \\
+\\
+\pi_i &= \frac{ \exp ( \beta_1 + \beta_2 x_i ) }{ 1 + \exp ( \beta_1 + \beta_2 x_i ) } &\text{(2)}
+\end{aligned}
+$$
+
+In order to use the method of scoring, we will need to find our $\boldsymbol{W}$ matrix andr $\boldsymbol{U}$ vector. We know that 
+
+$$
+\begin{aligned}
+\boldsymbol{W} &= \text{diag}(w_{ii})\\
+\\
+w_{ii} &= \frac{1}{\text{Var}(Y_i)}\bigg( \frac{\partial \mu_i}{\partial \eta_i} \bigg)^2 \\
+\end{aligned}
+$$
+
+Beginning with the Variance, we can use the fact that we know the distribution is Binomial to simplify our work:
+
+$$
+\begin{aligned}
+Var(Y_i) &= n*p*q = n(\pi_i)(1-\pi_i) &\text{(3)}
+\end{aligned}
+$$
+
+We can similarly simplify the partial derivative calculation by noting that for a binomial random variable $\mu_i = n*\pi_i$.
+
+$$
+\begin{aligned}
+\frac{\partial \mu_i}{\partial \eta_i} &= \frac{\partial \ n*pi_i}{\partial \eta_i} = n \frac{\partial pi_i}{\partial \eta_i} = n \bigg( \frac{\partial \eta_i}{\partial pi_i} \bigg)^{-1} \\
+\\
+&\Downarrow
+\\
+\frac{\partial \eta_i}{\partial \pi_i} &= \frac{\partial }{\partial \pi_i} \bigg( \log \frac{\pi_i}{1-\pi_i} \bigg) &\text{from (1)} \\
+\\
+&= \frac{\partial }{\partial \pi_i} \bigg(  \log \pi_i - \log(1-\pi_i) \bigg) \\
+\\
+&= \frac{1}{\pi_i} - \frac{1}{1-\pi_i}(-1) \\
+\\
+&= \frac{1}{\pi_i(1-\pi_i)} \\
+\\
+&\Downarrow\\
+\\
+\frac{\partial \mu_i}{\partial \eta_i} &= n \bigg( \frac{\partial \eta_i}{\partial pi_i} \bigg)^{-1} = n \bigg( \frac{1}{\pi_i(1-\pi_i)} \bigg)^{-1} = n \pi_i(1-\pi_i) &(4)
+\end{aligned}
+$$
+
+Substitituting the above pieces into the formula for $w_{ii}$ gives
+
+$$
+\begin{aligned}
+w_{ii} &= \frac{1}{\text{Var}(Y_i)} \bigg( \frac{\partial \mu_i}{\partial \eta_i} \bigg)^2 \\
+\\
+&= \frac{1}{n(\pi_i)(1-\pi_i)} \big[ n \pi_i(1-\pi_i) \big]^2 \\
+\\
+&= n \pi_i(1-\pi_i)
+\end{aligned}
+$$
+
+We can find our $\boldsymbol{U}$ by using the important formula given to us in lecture.
+
+$$
+\begin{aligned}
+\boldsymbol{U}_j &= \sum_{i=1}^n \frac{y_i - \mu_i}{\text{Var}(Y_i)} \, x_{ij} \, \frac{\partial \mu_i}{\partial \eta_i} \\
+\\
+&= \sum_{i=1}^n \frac{y_i - n\pi_i}{\text{Var}(Y_i)} \, x_{ij} \, \frac{\partial \mu_i}{\partial \eta_i} \\
+\\
+&= \sum_{i=1}^n \frac{y_i - n\pi_i}{ n(\pi_i)(1-\pi_i) } \, x_{ij} \ n \pi_i(1-\pi_i) &\text{from (3) and (4)} \\
+\\
+&= \sum_{i=1}^n x_{ij} (y_i - n\pi_i) \\
+\end{aligned}
+$$
+
+Then because the first column of our X matrix is always made up of ones, we can simplify to arrive at the expressions provided in the text:
+
+$$
+\begin{aligned}
+\boldsymbol{U}_1 &= \sum_{i=1}^n y_i - n\pi_i \\
+\\
+\boldsymbol{U}_2 &= \sum_{i=1}^n x_{i2} (y_i - n\pi_i)
+\end{aligned}
+$$
+
+
+
+With these results, we can use the method of scoring as presented in lecture to verify the table given in the text. The general steps from lecture were:
+
+1. U = t(X) %*% (y-pi)
+
+1. J = t(X) \%\*\% W \%\*\%  X
+
+1. W = diag(w.ii); w.ii = pi.i(1-pi.i)
+
+
+```{r}
+# Parameters
+b.1 = 0 # Initial guess for beta 1 (same as text)
+b.2 = 0 # Initial guess for beta 2 (same as text)
+d.test = .001 # Value for convergence test
+
+# Construct X Matrix
+n = length(beetle_mort_df$dose.x)
+ones = rep(1, n)
+X = cbind(ones, beetle_mort_df$dose.x)
+
+
+# Define y vector
+y = beetle_mort_df$killed.y
+
+# Method of Scoring
+b.cur = c(b.1, b.2)
+b.cur = matrix(b.cur, nrow = 2, ncol = 1)
+
+pi.hist = matrix(rep(0,8),nrow = 8, ncol = 1)
+b.score = b.cur
+d = 5
+
+while (d > d.test) {
+  pi.cur = exp(X%*%b.cur)/( 1+ exp(X%*%b.cur)) # Logit link function
+  pi.hist = cbind(pi.hist, pi.cur)
+  U.cur = t(X) %*% (y-beetle_mort_df$number.n*pi.cur)
+  v = beetle_mort_df$number.n*pi.cur*(1-pi.cur)
+  W.cur = diag(v[,1])
+  J.cur = t(X) %*% W.cur %*% X
+  J.cur.inv = solve(J.cur)
+  b.nxt = b.cur + J.cur.inv %*% U.cur
+  d = sqrt( sum(b.nxt - b.cur)^2 )
+  b.cur = b.nxt
+  b.score = cbind(b.score, b.cur)
+}
+
+
+# Put results into dataframes
+results1 = data.frame(
+  Result_Name = c("Beta 1", "Beta 2"),
+  Initial_Estimate = c(b.score[,1]),
+  First_Approx = b.score[,2],
+  Second_Approx = b.score[,3],
+  Sixth_Approx = b.score[,7]
+)
+
+results2 = data.frame(
+  Observation = y,
+  Initial_Estimate = beetle_mort_df$number.n*pi.hist[,2],
+  First_Approx = beetle_mort_df$number.n*pi.hist[,3],
+  Second_Approx = beetle_mort_df$number.n*pi.hist[,4],
+  Sixth_Approx = beetle_mort_df$number.n*pi.hist[,7]
+)
+
+Beta_Error = data.frame(
+  Beta = c("Beta 1 Variance", "Beta 2 Variance"),
+  Variance = c(sqrt(J.cur.inv[1,1]), sqrt(J.cur.inv[2,2]))
+)
+
+```
+
+
+Looking first at our estimates for the beta values, we see they are nearly identical to those in the text.
+
+```{r echo=FALSE}
+results1
+```
+
+Our fitted values are similarly almost identical:
+
+```{r echo=FALSE}
+results2
+```
+
+as are the variance-covariance matrix and standard error for each beta:
+
+```{r echo=FALSE}
+J.cur.inv
+Beta_Error
+```
+
+
+
+We get similar results using R's built in GLM function.
+
+
+```{r}
+# Construct the necessary matrices
+beetle.mat = cbind(beetle_mort_df$killed.y, beetle_mort_df$number.n - beetle_mort_df$killed.y)
+
+# Create Logistic Regression model and calculate fitted values
+res.glm1 = glm(beetle.mat ~ beetle_mort_df$dose.x, family = binomial(link = "logit"))
+fit_p = c(fitted.values(res.glm1))
+fit_y = beetle_mort_df$number.n*fit_p
+
+# Create dataframe and output results
+beetle_results = data.frame(
+  Observed_Y =beetle_mort_df$killed.y,
+  Logistic_Model = round(fit_y, 2)
+)
+summary(res.glm1)
+
+```
+
+
+```{r echo=FALSE}
+beetle_results
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

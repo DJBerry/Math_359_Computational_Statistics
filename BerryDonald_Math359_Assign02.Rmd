@@ -1,0 +1,691 @@
+---
+title: "Math 359 - Assignment 2"
+author: "Donald 'DJ' Berry"
+date: "May 25, 2021"
+output:
+  pdf_document:
+    toc: true
+  html_notebook: default
+  word_document: default
+---
+
+\newpage
+
+# Setup and Running
+This R notebook requires formatR. The first chunk includes code for importing and, if necessary, installing this library. The install code is commented out by default.
+
+If no code appears after opening the .RMD file in RStudio, it is likely there is an encoding problem. This should be fixed by navigating to File > Reopen with encoding and in the window that appears selecting "UTF-8" before clicking Ok. The notebook should reload with all content. Additionally, individual chunks can be run independently of one another, although I recommend running the entire notebook at least once to ensure all the necessary functions and variables have been loaded.
+
+```{r}
+## Import and Install necessary libraries
+# install.packages("formatR")     # Install the formatR library package if needed
+library(formatR)                  # Import formatR
+```
+
+
+```{r echo=TRUE}
+# Make R code wrap throughout the document
+library(knitr)
+opts_chunk$set(tidy.opts=list(width.cutoff=60),tidy=TRUE)
+```
+
+\newpage
+
+# Problem 3
+
+```{r}
+# Simulation parameters
+n = 10000
+X_sims <- numeric(n)
+
+# Create a dataframe describing the distribution of X 
+Dist_X = data.frame(
+  X = c(1:4),
+  P = c(0.3, 0.2, 0.35, 0.15)
+)
+
+
+# To improve efficiency and decrease the chance of corruption, sort distribution dataframe by probability and copy result to a new dataframe.
+Dist_X_sorted = Dist_X[order(-Dist_X$P),]
+
+for (i in 1:n) {
+    
+  p = Dist_X_sorted$P[1]
+  F = p
+  j = 1
+  
+  u = runif(1)
+  while (u > F) {
+    j = j + 1
+    F = F + Dist_X_sorted$P[j]
+  }
+  
+  X_sims[i] = Dist_X_sorted$X[j]
+}
+
+table(X_sims)/n
+```
+
+
+
+\newpage
+
+# Problem 7
+
+Because the probability space for rolling two dice is relatively small, we can actually identify all the possibilities, their associated probabilities, and record these in a dataframe. This dataframe can then be sorted from largest probability to smallest and used in the algorithm for determining what value was rolled. The distribution for rolling two die is:
+
+
+\begin{table}[h]
+\begin{tabular}{llllllllllll}
+\hline
+\\
+Rolled Value & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+\\
+Probability  &$\frac{1}{36}$ &$\frac{2}{36}$ &$\frac{3}{36}$ &$\frac{4}{36}$ &$\frac{5}{36}$ &$\frac{6}{36}$ &$\frac{5}{36}$ &$\frac{4}{36}$ &$\frac{3}{36}$ &$\frac{2}{36}$ &$\frac{1}{36}$    \\
+\\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+
+```{r}
+start.time = proc.time()
+# Simulation parameters
+n = 10000
+X_sims = numeric(n)
+
+# Distribution of two dice rolls
+Dist_dice_original = data.frame(
+  X = c(2:12),
+  P = c(1/36, 2/36, 3/36, 4/36, 5/36, 6/36, 5/36, 4/36, 3/36, 2/36, 1/36)
+)
+
+
+# To improve efficiency and decrease the chance of corruption, sort distribution dataframe by probability and copy result to a new dataframe.
+Dist_dice = Dist_dice_original[order(-Dist_dice_original$P),]
+
+# Perform n experiments
+for (i in 1:n) {
+
+  values_needed <- rep(TRUE, times = length(Dist_dice$X))
+  
+  count = 0
+  
+  # simulate rolling until values 2-12 have come up
+  while (sum(values_needed) > 0) {
+    
+    p = Dist_dice$P[1]
+    j = 1
+    u = runif(1)
+    
+    # Determine what value was rolled
+    while (u > p) {
+      j = j + 1
+      p = p + Dist_dice$P[j]
+    }
+    
+    values_needed[Dist_dice$X[j]-1] = FALSE
+    count = count + 1
+  }
+  X_sims[i] = count
+}
+
+# Find estimation of expected value and output result
+E_X = mean(X_sims)
+end.time = proc.time()
+cat("The expected number of dice rolls is",E_X,"and it took", end.time[1] - start.time[1],"seconds to calculate.")
+```
+
+\newpage
+
+# Problem 10
+
+## Part a)
+
+As discussed on page 21 of the textbook, the geometric random variable can be looked at as a special case of the negative binomial where the number of successes desired is 1. As such, we can generate negative binomial random variables by simulating multiple geometric random variables and summing their results.
+
+```{r}
+start.time = proc.time()
+
+# Parameters
+p = .1    # Probability of success
+r = 100   # Number of successes
+n = 10000 # Number of iterations to carry out
+
+# Calculated Parameters
+q = 1-p
+
+# Simulate negative binomial rv n times
+neg_bin_sims = numeric(n)
+for (i in 1:n) {
+  
+  # Simulate geometric random variables until r successes have been achieved
+  neg_bin = 0
+
+  for (j in 1:r) {
+    u = runif(1)
+    x = floor(log(u)/log(q))+1
+    neg_bin = neg_bin + x
+  }
+
+  neg_bin_sims[i] = neg_bin
+  
+  # This can be used to replace the above for-loop and neg-bin variable
+  # neg_bin_sims[i] = sum(floor(log(runif(r))/log(q)) + 1)
+}
+
+E_X = mean(neg_bin_sims)  # Calculate simulated expectation
+Var_X = var(neg_bin_sims) # Calculate simulated variance
+
+
+end.time = proc.time()
+
+# Output results
+hist(neg_bin_sims, main = "Histogram of Simulated Negative Binomial Random Variables",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|","Calculation time:",end.time[1]-start.time[1],"seconds")
+```
+
+
+## Part b)
+
+From the definition of the negative binomial probability mass function with parameters (r,p) given at the start of the problem, we can substitute in $j+1$ and simplify.
+
+$$
+\begin{aligned}
+p_{j+1} &= \frac{[(j+1)-1]!}{[(j+1)-r]!(r-1)!} \, p^r(1-p)^{j+1-r} \\ 
+\\
+&= \frac{(j)!}{(j+1-r)!(r-1)!} \, p^r(1-p)^{j+1-r} \\
+\\
+&= \frac{j(j-1)!}{(j+1-r)(j-r)!(r-1)!} \, p^r(1-p)(1-p)^{j-r} \\
+\\
+&= \frac{j(1-p)}{(j+1-r)} * \frac{(j-1)!}{(j-r)!(r-1)!} \, p^r(1-p)^{j-r} \\
+\\
+&= \frac{j(1-p)}{j+1-r} \, p_j \\
+\end{aligned}
+$$
+
+Therefore the given relation holds.
+
+
+## Part c)
+
+Before simulating the random variable, we simplify the expression used to calculate the first $p_j$. This improves calculation speed and eliminates some possible snags in computation. We begin by noting that the first term has $j=r$, which implies the following
+$$
+\begin{aligned}
+p_{j=r}&=\frac{(j-1)!}{(j-r)!(r-1)!} \, p^r(1-p)^{j-r}\\
+\\
+&= \frac{(r-1)!}{(r-r)!(r-1)!} \, p^r(1-p)^{r-r}\\
+\\
+&= \frac{1}{0!*1} \, p^r(1-p)^0\\
+\\
+&= p^r\\
+\end{aligned}
+$$
+
+We can now use $p^r$ to find the initial $p_j$.
+
+
+```{r}
+start.time = proc.time()
+
+p = .1    # Probability of success
+r = 100   # Number of successes
+n = 10000 # Number of iterations to carry out
+
+neg_bin_sims = numeric(n)
+
+for (i in 1:n) {
+  u = runif(1)
+  j = r
+  p1 = p^r
+  F_val = p1
+  
+  while (u > F_val) {
+    p1 = p1*j*((1-p)/(j+1-r))
+    F_val = F_val + p1
+    j = j+1
+  }
+  neg_bin_sims[i] = j
+}
+
+E_X = mean(neg_bin_sims)  # Calculate simulated expectation
+Var_X = var(neg_bin_sims) # Calculate simulated variance
+end.time = proc.time()
+
+# Output results
+hist(neg_bin_sims, main = "Histogram of Simulated Negative Binomial Random Variables",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|","Calculation time:",end.time[1]-start.time[1],"seconds")
+```
+
+
+
+## Part d)
+
+```{r}
+start.time = proc.time()
+
+# Parameters
+p = .1    # Probability of success
+r = 100   # Number of successes
+n = 10000 # Number of iterations to carry out
+
+neg_bin_sims = numeric(n)
+
+for (i in 1:n) {
+  successes = 0
+  trials = 0
+  
+  while (successes < r) {
+    u = runif(1)
+    if (u <= p) {
+      successes = successes + 1
+    }
+    trials = trials + 1
+  }
+  neg_bin_sims[i] = trials
+}
+
+E_X = mean(neg_bin_sims)  # Calculate simulated expectation
+Var_X = var(neg_bin_sims) # Calculate simulated variance
+end.time = proc.time()
+
+# Output results
+hist(neg_bin_sims, main = "Histogram of Simulated Negative Binomial Random Variables",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|","Calculation time:",end.time[1]-start.time[1],"seconds")
+```
+
+
+
+
+
+
+\newpage
+
+# Problem 12
+
+## Method 1: Inverse Transform
+
+
+
+To use the inverse transform method for generating the random variable $X$, we first must find an identity relating $P{X=i}$ and $P{X=i+1}$.
+
+$$
+\begin{aligned}
+\\
+P\{X=i\} &= \frac{ e^{-\lambda} \lambda^i/i! }{ \sum_{j=0}^k e^{-\lambda} \lambda^j/j! } \\
+&\Downarrow \\
+\\
+P\{X=i+1\} &= \frac{ e^{-\lambda} \lambda^{i+1}/{(i+1)}! }{ \sum_{j=0}^k e^{-\lambda} \lambda^j/j! } \\
+\\
+&= \frac{ e^{-\lambda} \, \lambda^{i+1}/{(i+1)}! }{ e^{-\lambda} \, \sum_{j=0}^k \lambda^j/j! } \\
+\\
+&= \frac{ \lambda^{i+1}/{(i+1)}! }{ \sum_{j=0}^k \lambda^j/j! }\\
+\\
+&= \frac{ \lambda*\lambda^{i}/\big[{(i+1)}i!\big] }{ \sum_{j=0}^k \lambda^j/j! }\\
+\\
+&= \frac{\lambda}{i+1} \frac{ \lambda^{i}/{i}! }{ \sum_{j=0}^k \lambda^j/j! }\\
+\\
+&= \frac{\lambda}{i+1} \, p_i\\
+\\
+\therefore \quad p_{i+1} = \frac{\lambda}{i+1} \, p_i,& \quad i = 1, 2,...,k\\
+\end{aligned}\\
+$$
+
+This is very similar to the identity used to generate a Poisson random variable using the inverse transform method, with the main difference being that the $i$ term in this expression is limited to $k$ rather than going to infinity.
+
+
+
+```{r}
+start.time = proc.time()
+
+# Parameters
+lambda = 7
+k = 100
+n = 10000
+
+# Function for finding p_i
+find_p_i <- function(lambda, k, i){
+  # Denominator
+  p_i_denom = 0
+  for (j in 0:k) {
+    if (j == 0) {
+      p_i_denom = p_i_denom + (lambda^j)
+    } else {
+      p_i_denom = p_i_denom + (lambda^j)/prod(1:j)
+    }
+  }
+  
+  # Numerator
+  if (i == 0) {
+    p_i_numerator = lambda^i
+  } else {
+    p_i_numerator = lambda^i/prod(1:i)
+  }
+  
+  # Find p_i
+  p_i = p_i_numerator/p_i_denom
+  
+  return(p_i)
+}
+
+# Simulate X n times
+for (l in 1:n) {
+  u = runif(1)
+  i = 0
+  p_i = find_p_i(lambda, k , i)
+  F_val = p_i
+  
+  while (u > F_val) {
+    # p_i = find_p_i(lambda, k, i)
+    p_i = lambda/(i+1)*p_i
+    F_val = F_val + p_i
+    i = i + 1
+  }
+  x[l] = i
+}
+
+
+E_X = mean(x)  # Calculate simulated expectation
+Var_X = var(x) # Calculate simulated variance
+end.time = proc.time()
+
+# Output results
+hist(x, main = "Histogram of Simulated X Values",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|","Calculation time:",end.time[1]-start.time[1],"seconds")
+```
+
+
+
+
+
+
+
+## Method 2: Acceptance-Rejection Technique
+
+```{r}
+start.time = proc.time()
+
+# Parameters
+lambda = 7
+k = 100
+n = 10000
+
+
+
+
+# 0. Find c
+
+## find q_i
+q_i = 1/(k+1)
+
+## Find p_i
+### Find the denominator for p_i
+p_denom = 1   # initialize at 1 to take care of j=0 case
+for (j in 1:k) {
+  p_denom = p_denom + lambda^j/prod(1:j)
+}
+
+### find the numerators for p_i
+i_vec = c(0:k)
+i_factorials = rep(1, (k+1))
+for (l in 2:(k+1)) {
+  i_factorials[l] = prod(i_vec[2:l])
+}
+p_numerators = (lambda^i_vec)/i_factorials
+
+### Calculate p_i
+p_vals = p_numerators/p_denom
+
+## Find c
+c = max(p_vals/q_i)
+
+
+
+
+# Carry out rejection algorithm
+x_sims = numeric(n)
+
+for (l in 1:n) {
+  loop = TRUE
+  while (loop) {
+    # 1. Generate Y
+    y = floor((k+1)*runif(1)) # uniform random variable on [0,100]
+    
+    # 2. Generate uniform(0,1) independent of Y
+    u = runif(1)
+    
+    # 3. Reject (u,y) pairs as necessary
+    if (u <= p_vals[y+1]/(c*q_i)) {
+      x_sims[l] = y
+      loop = FALSE
+    }
+  }
+}
+
+E_X = mean(x_sims)  # Calculate simulated expectation
+Var_X = var(x_sims) # Calculate simulated variance
+end.time = proc.time()
+
+# Output results
+hist(x_sims, main = "Histogram of Simulated X Values",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|", "Calculation time:",end.time[1]-start.time[1],"seconds")
+```
+
+\newpage
+
+# Problem 14
+
+To use the composition approach, we must identify $\alpha$, $p_j^1$, and $p_j^2$ such that
+
+$$
+P\{X = j\} = p_j = \alpha p_j^1 + (1-\alpha) p_j^2
+$$
+
+This can be accomplished with
+
+$$
+\begin{aligned}
+p_j &= .9p_j^1 + .1p_j^2 \\
+\\
+p_j^1 &= .1, \quad j = 5, \, 6, \, ..., \, 14\\
+\\
+p_j^2 &= .2, \quad j = 5, \, 7, \, 9, \, 11, \, 13
+\end{aligned}
+$$
+
+To show this aligns with the given probability mass function, note that the probability of choosing $p_j^1$ is .9, and once it is chosen the probability of picking any one of its associated $j$ values is .1. This implies the probability of picking one of 5, 6,..., 14 and $p_j^1$ is $.9 * .1 = .09$. Similarly, the probability of selecting $p_j^2$ is .1, and the probability of selecting one of 5, 7, 9, 11, or 13 is .2, giving us $.1 * . 2 = .02$. Then, because we can select 5, 7, 9, 11, and 13 through both $p_j^1$ and $p_j^2$, the overall probability of selecting any of these individual values is $.09 + .02 = .11$ Thus, we arrive at:
+
+$$
+p_j = \begin{cases} 0.09 & j = 6, \, 8, \, 10, \, 12, \, 14 \\ \\ 0.11 & j = 5, \, 7, \, 9, \, 11, \, 13 \end{cases}
+$$
+
+which is equivalent to the given probability mass function:
+
+$$
+p_j = \begin{cases} 0.09 & \mbox{when } j \mbox{ is odd and } 5 \leq j \leq 13 \\ \\ 0.11 & \mbox{when } j \mbox{ is even and } 6 \leq j \leq 14 \end{cases}
+$$
+
+We can then simulate the random variable with the following code chunk.
+
+```{r}
+start.time = proc.time()
+
+# Parameters
+n = 10000
+
+x_sims = numeric(n)
+for (i in 1:n) {
+  # 1. Generate u_1
+  u1 = runif(1)
+  
+  # 2. Generate u_2
+  u2 = runif(1)
+  
+  # 3.  Find p_j = .9p_j^1 + .1p_j^2
+  if (u1 <= .9) {
+    x_sims[i] = floor(10*u2) + 5
+  } else {
+    x_sims[i] = 2*(floor(5*u2)+1) + 3
+  }
+}
+
+
+E_X = mean(x_sims)  # Calculate simulated expectation
+Var_X = var(x_sims) # Calculate simulated variance
+end.time = proc.time()
+
+# Output results
+hist(x_sims, main = "Histogram of Values Simulated with Composition Approach",xlab = "Simulated Values",col = "lightblue")
+cat("E[X] ~",E_X,"|","Var(X) ~",Var_X,"|","Calculation time:",end.time[1]-start.time[1],"seconds")
+table(x_sims)/n
+```
+
+
+
+
+\newpage
+
+# Problem 17
+
+## Part a)
+
+Using the given definitions, we see that
+
+$$
+\begin{aligned}
+\lambda_1 &= P\{X=1|X>1-1\} \\
+\\
+&= P\{X=1|X>1-1\} \\
+\\
+&= P\{X=1|X>0\} \\
+\\
+&= \frac{p_1}{1-\sum_{j=1}^{1-1}p_j}\\
+\\
+&= \frac{p_1}{1-\sum_{j=1}^{0}p_j}\\
+\\
+&= \frac{p_1}{1-0}\\
+\\
+&=p_1 \\
+\\
+\therefore \quad p_1 &= \lambda_1
+\end{aligned}
+$$
+
+For the next part, let us note that
+
+$$
+\begin{aligned}
+1-\lambda_1 &= 1-\frac{p_1}{1-\sum_{j=1}^{1-1}p_j}=1-\frac{P\{X=1\}}{1-P\{X \leq 1-1\}} = \frac{P\{X>1\}}{P\{X>0\}} \\
+\\
+1-\lambda_2&= 1-\frac{p_2}{1-\sum_{j=1}^{2-1}p_j}=1-\frac{P\{X=2\}}{1-P\{X \leq 2-1\}} = \frac{P\{X>2\}}{P\{X>1\}} \\
+\\
+1-\lambda_3&= 1-\frac{p_3}{1-\sum_{j=1}^{3-1}p_j}=1-\frac{P\{X=3\}}{1-P\{X \leq 3-1\}} = \frac{P\{X>3\}}{P\{X>2\}} \\
+&. \\ &.\\ &.\\
+\end{aligned}
+$$
+
+And in general,
+$$
+1-\lambda_m= 1-\frac{p_m}{1-\sum_{j=1}^{m-1}p_j}=1-\frac{P\{X=m\}}{1-P\{X \leq m-1\}} = \frac{P\{X>m\}}{P\{X>m-1\}}
+$$
+
+We also note that
+$$
+\lambda_n = \frac{p_n}{1-\sum_{j=1}^{n-1}p_j} = \frac{P\{X=n\}}{1-\{X\leq n-1\}}=\frac{P\{X=n\}}{P\{X> n-1\}}
+$$
+
+
+
+The given expression then becomes,
+$$
+\begin{aligned}
+&(1-\lambda_1)(1-\lambda_2)(1-\lambda_3)...(1-\lambda_{n-1})\lambda_n \\
+\\
+&= \frac{P\{X>1\}}{P\{X>0\}}*\frac{P\{X>2\}}{P\{X>1\}}*\frac{P\{X>3\}}{P\{X>2\}}*...*\frac{P\{X>n-1\}}{P\{X>n-2\}}*\frac{P\{X=n\}}{P\{X>n-1\}}\\
+\\
+&= P\{X=n\}\\
+\\
+&=p_n\\
+\\
+\therefore \quad p_n &= (1-\lambda_1)(1-\lambda_2)...(1-\lambda_{n-1})\lambda_n
+\end{aligned}
+$$
+
+
+
+
+
+
+## Part b)
+
+The algorithm stopping implies $u < \lambda_n$ for $n = 1, \, 2, \, 3...$. Let us consider two cases: $n = 1$ and $n>1$. For the first case to occur, $X=1$, and since from part a) we know $P\{X=1\}=p_1=\lambda_1$, it follows
+$$
+\begin{aligned}
+P\{u<\lambda_1\} &= \lambda_1 \\
+\\
+&= p_1 \\
+\\
+&= P\{X=1\}\\
+\end{aligned}
+$$
+Thus $u<\lambda_1$ occurs with the appropriate probability of $P\{X=1\}=p_1$.
+
+For the second case, let $u<\lambda_m$ where $m > 1$ and $m \in \,2, \,3, \,4,\,...$. For this to have occurred, there must have been one or more comparisons that failed, leading to the following sequence of events: 
+
+$$
+u_1\geq\lambda_{1}, \, u_2\geq\lambda_{2}, \, ... \, u_{m-1}\geq\lambda_{m-1}, \, u<\lambda_m
+$$
+
+With the conclusions of part a), this implies
+
+$$
+\begin{aligned}
+&P\{u_1\geq\lambda_{1}, \, u_2\geq\lambda_{2}, \, ... \, u_{m-1}\geq\lambda_{m-1}, \, u<\lambda_m\} \\
+\\
+&= P\{u_1\geq\lambda_{1}\}*P\{u_2\geq\lambda_{2}\}*...*P\{u_{m-1}\geq\lambda_{m-1}\}*P\{u<\lambda_m\} \\
+\\
+&= (1-\lambda_1)(1-\lambda_2)...(1-\lambda_{m-1})\lambda_m\\
+\\
+&=p_m
+\end{aligned}
+$$
+
+Therefore the second case of $u<\lambda_m$ $m>1$ occurs with the appropriate probability of $P\{X=m\}=p_m$, and the algorithm produces the desired mass function.
+
+## Part c)
+Given a geometric random variable X with parameter $p$, $lambda_1$ would be
+
+$$
+\lambda_1 = p(1-p)^{1-1} = p \quad \Rightarrow \quad \lambda_1 = p
+$$
+
+
+$$
+\begin{aligned}
+\lambda_n &= \frac{p_n}{1-\sum_{j=1}^{n-1}p_j} \\
+\\
+&= \frac{p(1-p)^{n-1}}{1-\sum_{j=1}^{n-1}p(1-p)^{j-1}}\\
+\\
+&= \frac{p(1-p)^{n-1}}{1-p\sum_{j=1}^{n-1}(1-p)^{j-1}}\\
+\end{aligned}
+$$
+
+Because $p$ represents a probability, it lives between 0 and 1, and as a result the summation in the denominator represents a convergent geometric series. Simplifying it gives us the following
+
+$$
+\begin{aligned}
+&= \frac{p(1-p)^{n-1}}{1-p \frac{1-(1-p)^{n-1}}{1-(1-p)}}\\
+\\
+&= \frac{p(1-p)^{n-1}}{1-[1-(1-p)^{n-1}]}\\
+\\
+&= \frac{p(1-p)^{n-1}}{(1-p)^{n-1}}\\
+\\
+&= p \\
+\\
+\therefore \quad \lambda_n &= p
+\end{aligned}
+$$
+
+In chapter 2 on page 20, the textbook states that a geometric random variable represents the number of the first success in a series of independent trials. Because a new $u$ is generated with each pass through step 2 of the algorithm and it is evaluated in step 3, each iteration of these two steps represents an independent trial. Since the loop continues so long as $u<\lambda_x$ evaluates to false, and breaks as soon as the expression evaluates to true, the algorithm represents a series of independent trials that end with the first success. Because $X$ is initialized to 1 at the start of the algorithm, if the loop is broken during the first pass through $X$ will contain the number of the first success. If the algorithm loops multiple times before breaking, $X$ will still contain the number of the first success since it is iterated just before the start of the next loop. As such, X represents a geometric random variable since it will contain the number of the first success in a series of independent trials.

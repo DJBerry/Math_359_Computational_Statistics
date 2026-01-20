@@ -1,0 +1,1172 @@
+---
+title: "Math 359 - Assignment 5"
+author: "Donald 'DJ' Berry"
+date: "June 22, 2021"
+output:
+  pdf_document:
+    toc: yes
+  html_document:
+    df_print: paged
+    toc: yes
+  html_notebook: default
+  word_document: default
+---
+
+\newpage
+
+# Setup and Running
+This R notebook requires formatR, and the first chunk includes code for importing and, if necessary, installing this library. The install code is commented out by default.
+
+If no code appears after opening the .RMD file in RStudio, it is likely there is an encoding problem. This should be fixed by navigating to File > Reopen with encoding and in the window that appears selecting "UTF-8" before clicking Ok. The notebook should reload with all content. Additionally, individual chunks can be run independently of one another, although I recommend running the entire notebook at least once to ensure all the necessary functions and variables have been loaded.
+
+```{r}
+## Import and Install necessary libraries
+# install.packages("formatR")     # Install the formatR library package if needed
+library(formatR)                  # Import formatR
+```
+
+```{r echo=TRUE}
+# Make R code wrap throughout the document
+library(knitr)
+opts_chunk$set(tidy.opts=list(width.cutoff=60),tidy=TRUE)
+```
+\newpage
+
+# Chapter 3
+
+## Problem 2
+
+### Exponential Family and the Natural Parameter
+
+From the problem statement, we are given that Y has a Gamma distribution with scale parameter $\beta$, which is also our parameters of interest, and shape parameter $\alpha$, which is known. To show that this random variable, and the Gamma distribution as a whole, belong to the exponential family, we begin with the given density function and place it into canonical form.
+
+$$
+\begin{aligned}
+f(y: \beta) &= \frac{\beta^\alpha}{\Gamma(\alpha)}y^{\alpha-1}e^{-y \, \beta}\\
+\\
+&= \exp\big\{\ln \big[\beta^\alpha \ y^{\alpha-1} \big] - \ln \big[\Gamma(\alpha) \big] \big\}e^{-y \, \beta}\\
+\\
+&= \exp\big\{\ln \beta^\alpha + \ln\ y^{\alpha-1}- \ln \big[\Gamma(\alpha) \big] -y \, \beta \big\}\\
+\\
+&= \exp\big\{\alpha \ln \beta + (\alpha-1)\ln\ y - \ln \big[\Gamma(\alpha) \big] -y \, \beta \big\}\\
+\end{aligned}
+$$
+
+Canonical form is therefore:
+
+$$
+\begin{aligned}
+f(y: \beta) &= \exp\big\{ y \, (-\beta) + \alpha \ln \beta + (\alpha-1)\ln\ y - \ln \big[\Gamma(\alpha) \big] \big\}\\
+\end{aligned}
+$$
+
+
+Examining this, we can see,
+
+$$
+\begin{aligned}
+a(y) &= y\\
+\\
+b(\theta) &= b(\beta) = -\beta \\
+\\
+c(\theta)&=c(\beta)=\alpha \ln \beta\\
+\\
+d(y) &= (\alpha-1)\ln\ y - \ln \big[\Gamma(\alpha) \big]
+\end{aligned}
+$$
+
+Therefore Y, and the Gamma distribution, is a member of the exponential family and has natural parameter $b(\theta) = b(\beta)=-\beta$.
+
+### E[Y] and Var[Y]
+
+With the expression $E[a(Y)] = -\frac{c \ '(\theta)}{b \ '(\theta)}$ found on page 54 of the text, we can use the above results to find E[Y].
+
+$$
+\begin{aligned}
+a(Y) = Y \quad &\Rightarrow \quad E[a(Y)] = E[Y]\\
+\\
+\theta = \beta \quad &\Rightarrow \quad c \ '(\theta) =  c \ ' (\beta)=\frac{d}{d\beta} \alpha \ln \beta = \frac{\alpha}{\beta}\\
+\\
+&\Rightarrow \quad b \ '(\theta) =b \ ' (\beta) = \frac{d}{d\beta} (-\beta) = -1 \\
+\\
+\therefore \quad E[Y] &= -\frac{\alpha / \beta}{-1} = \frac{\alpha}{\beta}
+\end{aligned}
+$$
+
+Similarly, we can find Var(Y) using the above results along with the formula 
+$$
+Var[a(Y)] = \frac{b \ ''(\theta) c \ '(\theta) - c \ '' (\theta) b \ '(\theta)}{[b \ '(\theta)]^3}
+$$ 
+
+found on page 54 of the text.
+
+$$
+\begin{aligned}
+b \ ''(\theta) &= b \ ''(\beta) = \frac{d}{d\beta} \ b \ ' (\beta) = \frac{d}{d\beta} (-1)=0\\
+\\
+c\ ''(\theta) &= c\ ''(\beta) = \frac{d}{d\beta} \ c\ '(\beta) = \frac{d}{d\beta} \ \frac{\alpha}{\beta} = - \frac{\alpha}{\beta^2}\\
+\\
+&\Downarrow\\
+\\
+Var[Y] &= Var[a(Y)] \\
+\\
+&= \frac{b \ ''(\theta) c \ '(\theta) - c \ '' (\theta) b \ '(\theta)}{[b \ '(\theta)]^3}\\
+\\
+&= \frac{0*(\alpha / \beta)-(-\alpha/\beta^2)*(-1)}{(-1)^3}\\
+\\
+&= \frac{-\alpha/\beta^2}{-1}\\
+\\
+&= \frac{\alpha}{\beta^2}
+\end{aligned}
+$$
+
+Therefore,
+
+$$
+\boxed{E[Y] = \frac{\alpha}{\beta}, \quad Var[Y] = \frac{\alpha}{\beta^2}}
+$$
+
+\newpage
+
+## Problem 3
+
+### Part a)
+
+Rearranging the terms of the Pareto distribution's density function, we find
+
+$$
+\begin{aligned}
+f(y; \, \theta) &= \theta y^{-\theta-1} \\
+\\
+&= \exp \big\{ \ln \big[\theta \, y^{-\theta-1}\big] \big\}\\
+\\
+&= \exp \big\{ \ln \big[\theta\big] + \ln \big[y^{-\theta-1}\big] \big\}\\
+\\
+&= \exp \big\{ \ln \theta + (-\theta-1)\ln y \big\}\\
+\\
+&= \exp \big\{ -\theta \ln y + \ln \theta -\ln y \big\}\\
+\end{aligned}
+$$
+
+While this is not in canonical form, it still exhibits the individual terms necessary for the Pareto distribution to be considered part of the exponential family:
+
+$$
+\begin{aligned}
+a(y) &= \ln y \\
+\\
+b(\theta) &= -\theta \\
+\\
+c(\theta) &= \ln \theta\\
+\\
+d(y) &= -\ln y
+\end{aligned}
+$$
+
+
+
+### Part b)
+
+Following a similar approach for the exponential distribution, we find
+
+$$
+\begin{aligned}
+f(y; \, \theta) &= \theta e^{-y \, \theta}\\
+\\
+&= e^{\ln \theta} \, e^{-y \, \theta}\\
+\\
+&= \exp \{ \ln \theta -y \, \theta\}\\
+\\
+&= \exp \{ y \, (- \theta) +\ln \theta + 0*y\}\\
+\end{aligned}
+$$
+
+Therefore the exponential distribution is part of the exponential family with
+
+$$
+\begin{aligned}
+a(y) &= y\\
+\\
+b(\theta) &= -\theta\\
+\\
+c(\theta) &= \ln \theta\\
+\\
+d(y) &= 0*y
+\end{aligned}
+$$
+
+
+
+### Part c)
+
+We are asked to shows that, given a known r, the Negative Binomial distribution is a member of the exponential family:
+
+$$
+f(y; \, \theta) = {y+r-1 \choose r-1} \theta^r (1-\theta)^y
+$$
+
+From the definition of combination, we know
+
+$$
+\begin{aligned}
+{y+r-1 \choose r-1} &= \frac{(y+r-1)!}{(r-1)![(y+r-1)-(r-1)]!}\\
+\\
+&=\frac{(y+r-1)!}{(r-1)!y!}\\
+\end{aligned}
+$$
+
+With this, we can now more easily put the given density function into canonical form.
+
+$$
+\begin{aligned}
+f(y; \, \theta) &= {y+r-1 \choose r-1} \theta^r (1-\theta)^y\\
+\\
+&= \frac{(y+r-1)!}{(r-1)!y!} \theta^r (1-\theta)^y\\
+\\
+&= \exp \Bigg\{ \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!} \theta^r (1-\theta)^y \Bigg] \Bigg\}\\
+\\
+&= \exp \Bigg\{ \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg] +\ln \bigg[\theta^r (1-\theta)^y \bigg] \Bigg\}\\
+\\
+&= \exp \Bigg\{ \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg] +r \ln \theta +y\ln(1-\theta) \Bigg\}\\
+\\
+&= \exp \Bigg\{ y\ln(1-\theta) +r \ln \theta + \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg] \Bigg\}\\
+\end{aligned}
+$$
+
+Therefore the Negative Binomial distribution is part of the exponential family with
+$$
+\begin{aligned}
+a(y) &= y\\
+\\
+b(\theta) &= \ln(1-\theta)\\
+\\
+c(\theta) &= r \ln \theta \\
+\\
+d(y) &= \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg]
+\end{aligned}
+$$
+
+
+
+\newpage
+
+## Problem 4
+
+### Part a)
+
+From page 51 of the textbook, we know $Y \sim Poisson(\theta)$ can be put into canonical form.
+
+$$
+f(y, \, \theta) = \exp(y \log \theta -\theta - \log y!) \\
+$$
+Note that the book uses "log" instead of "ln". Since this problem makes extensive use of results from the book, "log" will be used throughout this solution to remain consistent with their notation . 
+
+This expression coupled with the results presented in table 3.1 means we know
+
+$$
+\begin{aligned}
+a(y) &= y &(1)\\
+\\
+b(\theta) &= \log \theta \\ 
+\\
+c(\theta) &= -\theta \\
+\\
+d(y) &= -\log y!
+\end{aligned}
+$$
+
+Before we can use result 3.9, we need to find the derivatives of the above $\theta$ terms.
+
+$$
+\begin{aligned}
+b \, '(\theta) &= \frac{d}{d \theta} \log \theta = \frac{1}{\theta} &(2)\\
+\\
+-c \, '(\theta) &= - \frac{d}{d \theta} (-\theta) = 1 &(3)\\
+\end{aligned}
+$$
+
+It then follows,
+
+$$
+\begin{aligned}
+E[Y] &= E[a(Y)] &\text{by (1)}\\
+\\
+&= \frac{-c \, '(\theta)}{b \, '(\theta)} &\text{by result 3.9}\\
+\\
+&= \frac{1}{1/\theta} &\text{by (2) and (3)}\\
+\\
+&= \theta
+\end{aligned}
+$$
+
+Similarly, before we can use result 3.12, we need the second derivatives of those same $\theta$ terms.
+
+
+$$
+\begin{aligned}
+b \, ''(\theta) &= \frac{d}{d \theta} b \, '(\theta) \\
+\\
+&= \frac{d}{d \theta} \bigg(\frac{1}{\theta}\bigg) &\text{by (2)}\\
+\\
+&= \frac{1}{\theta^2} &(4)\\
+\\
+-c \, ''(\theta) &= -\frac{d}{d \theta} c \, '(\theta) \\
+\\
+&= -\frac{d}{d \theta} \, (1) &\text{by (3)}\\
+\\
+&= 0 &(5)
+\end{aligned}
+$$
+
+Then,
+
+$$
+\begin{aligned}
+Var(Y) &= Var\big[a(Y)\big] &\text{by (1)}\\
+\\
+&= \frac{b\,''(\theta)c\,'(\theta)-c\,''(\theta)b\,'(\theta)}{[b\,'(\theta)]^3} &\text{by result 3.12} \\
+\\
+&= \frac{(1/\theta^2)(1)-(0)(1/\theta)}{(1/\theta)^3} &\text{by results (2)-(5)}\\
+\\
+&= \frac{1/\theta^2}{1/\theta^3} \\
+\\
+&= \theta
+\end{aligned}
+$$
+
+
+Therefore, $E[X] = Var(Y) = \theta$.
+
+
+### Part b)
+
+From page 52 of the text, we know $Y \sim N(\mu, \sigma^2)$ can be written in canonical form:
+
+$$
+f(x; \, \mu) = \exp \bigg[ \frac{y \, \mu}{\sigma^2} -\frac{y^2}{2 \sigma^2} -\frac{\mu^2}{2 \sigma^2} -\frac{1}{2} \log(2 \pi \sigma^2) \bigg]
+$$
+
+and that
+
+
+$$
+\begin{aligned}
+a(y) &= y &(1)\\
+\\
+b(\mu) &= \mu/\sigma^2 \\
+\\
+c(\mu) &= -\frac{\mu^2}{2\sigma^2}\\
+\\
+d(y) &= -\frac{1}{2}\log(2 \pi \sigma^2)-\frac{y^2}{2\sigma^2}
+\end{aligned}
+$$
+
+
+Finding the first derivatives of the $\mu$ terms gives us,
+
+$$
+\begin{aligned}
+b'(\mu) &= \frac{d}{d \mu} \frac{\mu}{\sigma^2} = \frac{1}{\sigma^2} &(2)\\
+\\
+c'(\mu) &= \frac{d}{d \mu} \bigg(-\frac{\mu^2}{2\sigma^2}\bigg) = -\frac{2\mu}{2\sigma^2} = -\frac{\mu}{\sigma^2} &(3)\\
+\end{aligned}
+$$
+
+Using result 3.9 with the above then gives us,
+
+$$
+\begin{aligned}
+E[Y] &= E[a(Y)] &\text{from (1)}\\
+\\
+&= \frac{-c \, '(\mu)}{b \, '(\mu)} &\text{by result 3.9}\\
+\\
+&= -\frac{-\mu/\sigma^2}{1/\sigma^2} &\text{from (2) and (3)}\\
+\\
+&= \mu
+\end{aligned}
+$$
+
+In order to use $3.12$, we must find the second derivative of the $\mu$ terms.
+
+$$
+\begin{aligned}
+b''(\mu) &= \frac{d}{d \mu} b'(\mu) \\
+\\
+&= \frac{d}{d \mu} \bigg(\frac{1}{\sigma^2}\bigg) &\text{from (2)}\\
+\\
+&= 0 &(4)\\
+\\
+c\,''(\mu) &= \frac{d}{d \mu} c\,'(\mu) \\
+\\
+ &= \frac{d}{d \mu} \bigg(-\frac{\mu}{\sigma^2}\bigg) &\text{from (3)}\\
+ \\
+ &= -\frac{1}{\sigma^2} &(4)\\
+\end{aligned}
+$$
+
+Using result 3.12 with the above, we find
+
+$$
+\begin{aligned}
+Var(Y) &= Var\big[a(Y)\big] &\text{by (1)}\\
+\\
+&= \frac{b\,''(\mu)c\,'(\mu)-c\,''(\mu)b\,'(\mu)}{[b\,'(\mu)]^3} &\text{by result 3.12} \\
+\\
+&= \frac{(0)*(-\mu/\sigma^2)-(-1/\sigma^2)(-\mu/\sigma^2)}{(1/\sigma^2)^3} &\text{by results (1)-(4)}\\
+\\
+&= \frac{\mu/\sigma^4}{1/\sigma^6}\\
+\\
+&= \sigma^2
+\end{aligned}
+$$
+
+Therefore, for $Y \sim N(\mu, \, \sigma^2)$, $E[Y] = \mu$ and $Var(Y) = \sigma^2$.
+
+### Part c)
+
+From page 53 of the text, we know $Y \sim Bin(n, \pi)$ can be written in canonical form as
+
+$$
+f(y; \, \pi) = \exp \bigg\{ y\log \pi - y\log(1-\pi)+n\log(1-\pi)+\log{n \choose y}\bigg\}
+$$
+
+with
+
+$$
+\begin{aligned}
+a(y) &= y &(1)\\
+\\
+b(\pi) &= \log\bigg(\frac{\pi}{1-\pi}\bigg)\\
+\\
+c(\pi) &= n \log(1-\pi)\\
+\\
+d(y) &= \log{n \choose y}
+\end{aligned}
+$$
+
+Taking the derivatives of the $\pi$ terms and then substituting into result 3.9 gives us,
+
+$$
+\begin{aligned}
+b\,'(\pi) &= \frac{d}{d\pi} \log\bigg(\frac{\pi}{1-\pi}\bigg) = \frac{1}{\pi-\pi^2} &(2)\\
+\\
+c\,'(\pi) &= \frac{d}{d\pi} n \log(1-\pi) = -\frac{n}{1-\pi} &(3)\\
+\\
+&\Downarrow\\
+\\
+E[Y] &= E[a(Y)] &\text{by (1)}\\
+\\
+&= \frac{-c \, '(\mu)}{b \, '(\mu)} &\text{by result 3.9}\\
+\\
+&= -\frac{-\frac{n}{1-\pi}}{\frac{1}{\pi-\pi^2}} &\text{by (2) and (3)}\\
+\\
+&= \frac{n\pi(1-\pi)}{1-\pi}\\
+\\
+&= n \, \pi
+\end{aligned}
+$$
+
+Repeating this process but with second derivatives and result 3.12 gives us,
+
+$$
+\begin{aligned}
+b\,''(\pi) &= \frac{d}{d\pi} b\,'(\pi) =\frac{d}{d\pi} \bigg( \frac{1}{\pi-\pi^2} \bigg) = \frac{2\pi - 1}{(\pi - 1)^2 \pi^2} &(4) \\
+\\
+c\,''(\pi) &= \frac{d}{d\pi} c\,'(\pi) =\frac{d}{d\pi} \bigg( -\frac{n}{1-\pi} \bigg) = -\frac{n}{(1-\pi)^2} &(5)\\
+\\
+&\Downarrow\\
+\\
+Var(Y) &= Var\big[a(Y)\big] &\text{by (1)}\\
+\\
+&= \frac{b\,''(\pi)c\,'(\pi)-c\,''(\pi)b\,'(\pi)}{[b\,'(\pi)]^3} &\text{by result 3.12} \\
+\\
+&= \frac{\frac{2\pi - 1}{(\pi - 1)^2 \pi^2}*\big(-\frac{n}{1-\pi}\ \big)- \big(-\frac{n}{(1-\pi)^2}\, \big)*\frac{1}{\pi-\pi^2}}{\big(\frac{1}{\pi-\pi^2}\big)^3} &\text{by (2)-(5)}\\
+\\
+&= \frac{ -\frac{2n\pi-n}{(1-\pi)^3 \pi^2} + \frac{n}{(1-\pi)^3 \pi} }{\big(\frac{1}{\pi-\pi^2}\big)^3}\\
+\\
+&= \frac{n-n\pi}{(1-\pi)^3 \pi^2} *\frac{(1-\pi)^3\pi^3}{1}\\
+\\
+&= (n-n\pi)\pi\\
+\\
+&= n\pi(1-\pi)
+\end{aligned}
+$$
+
+Therefore, for $Y \sim Bin(n, \pi)$, $E[Y] = n\pi$ and $Var(Y) = n\pi(1-\pi)$.
+
+
+\newpage
+
+## Problem 5
+
+### Part a)
+
+From problem 3.3 c), we know that $Y \sim NBin(r,\, \theta)$ is part of the exponential family and can be put into canonical form
+
+$$
+f(r, \, \theta) = \exp \Bigg\{ y\ln(1-\theta) +r \ln \theta + \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg] \Bigg\} \\
+$$
+
+$$
+a(y) = y, \quad b(\theta) = \ln(1-\theta), \quad c\,(\theta) = r \ln \theta, \quad d(y)= \ln \Bigg[\frac{(y+r-1)!}{(r-1)!y!}\Bigg]
+$$
+
+Since it is part of the exponential family and can be put into canonical form, we can use results 3.9 and 3.12. To find E[Y], we begin by taking the first derivatives of the $\theta$ expressions above and then substituting into result 3.9.
+
+$$
+\begin{aligned}
+b\,'(\theta) &= \frac{d}{d\theta} b(\theta) = \frac{d}{d\theta} \ln(1-\theta) = -\frac{1}{1-\theta}\\
+\\
+c\,'(\theta) &= \frac{d}{d\theta} c\,(\theta) = \frac{d}{d\theta} (r \ln \theta) = \frac{r}{\theta}\\
+\\
+&\Downarrow\\
+\\
+E[Y] &= E[a(Y)] \\
+\\
+&= \frac{-c \, '(\theta)}{b \, '(\theta)} &\text{by result 3.9}\\
+\\
+&= -\frac{r/\theta}{-1/(1-\theta)}\\
+\\
+&= \frac{r(1-\theta)}{\theta}
+\end{aligned}
+$$
+
+We follow a similar process for using result 3.12.
+
+$$
+\begin{aligned}
+b\,''(\theta) &= \frac{d}{d\theta} b\,'(\theta) = \frac{d}{d\theta} \bigg(-\frac{1}{1-\theta}\bigg) = -\frac{1}{(1-\theta)^2}\\
+\\
+c\,''(\theta) &= \frac{d}{d\theta} c\,'(\theta) = \frac{d}{d\theta} \bigg(\frac{r}{\theta}\bigg) = -\frac{r}{\theta^2}\\
+\\
+&\Downarrow\\
+\\
+Var(Y) &= Var[a(Y)]\\
+\\
+&= \frac{b\,''(\theta)c\,'(\theta)-c\,''(\theta)b\,'(\theta)}{[b\,'(\theta)]^3} &\text{by result 3.12} \\
+\\
+&= \frac{-\frac{1}{(1-\theta)^2} * \frac{r}{\theta} - \frac{-r}{\theta^2} * \big(-\frac{1}{1-\theta}\big)}{\big[-\frac{1}{1-\theta}\big]^3}\\
+\\
+&= \frac{ -\frac{r}{\theta(1-\theta)^2} - \frac{r}{\theta^2(1-\theta)} }{-\frac{1}{(1-\theta)^3}}\\
+\\
+&= \frac{\frac{-r\theta - r(1-\theta)}{\theta^2(1-\theta)^2}}{-\frac{1}{(1-\theta)^3}}\\
+\\
+&= \frac{-r(\theta + 1 - \theta)}{\theta^2(1-\theta)^2}*\frac{-(1-\theta)^3}{1}\\
+\\
+&= \frac{r(1-\theta)}{\theta^2}
+\end{aligned}
+$$
+
+Therefore, $Y \sim NBin(r,\, \theta)$ has 
+
+$$
+\boxed{ E[Y]= \frac{r(1-\theta)}{\theta}, \quad Var(Y)=\frac{r(1-\theta)}{\theta^2} }
+$$
+
+### Part b)
+This information can be immensely useful in helping to determine what model to use with a given dataset, provided we find the data's mean and variance. Specifically, if we see that the data's mean and variance are the same, or at least very close, that could provide support for using the Poisson distribution. Similarly, if the mean was greater than the variance, we might want to use the Binomial distribution, and if the variance was greater than the mean, that would suggest the Negative Binomial.
+
+\newpage
+
+## Problem 7
+
+### Part a)
+Rewriting the probability function of $Y_i$ gives us
+
+$$
+\begin{aligned}
+f(y_i) &= \pi_i^{y_i}(1-\pi_i)^{1-y_i} \\
+\\
+&= \exp\{ \ln[ \pi_i^{y_i}(1-\pi_i)^{1-y_i} ] \}\\
+\\
+&= \exp\{\ln \pi_i^{y_i} + \ln(1-\pi_i)^{1-y_i} \}\\
+\\
+&= \exp\{y_i \ln \pi_i + (1-y_i)\ln(1-\pi_i) \}\\
+\\
+&= \exp\{ y_i \ln \pi_i + \ln(1-\pi_i) - y_i \ln(1-\pi_i)\}\\
+\\
+&= \exp\{ y_i \ln \pi_i - y_i \ln(1-\pi_i) + \ln(1-\pi_i) \}\\
+\\
+&= \exp\big\{ y_i \big[\ln \pi_i - \ln(1-\pi_i)\big] + \ln(1-\pi_i) \big\}\\
+\\
+&= \exp\big\{ y_i \ln [\pi_i/(1-\pi_i)] + \ln(1-\pi_i) + 0*y_i\big\}\\
+\end{aligned}
+$$
+
+This is the canonical form for exponential family random variables, therefore $Y_i \sim B(\pi)$ is a member of the exponential family with the following parameters:
+
+$$
+\begin{aligned}
+a(y) &= y_i\\
+\\
+b(\pi) &= \ln \frac{\pi_i}{1-\pi_i}\\
+\\
+c(\pi) &= \ln(1-\pi_i)\\
+\\
+d(y) &= 0*y_i
+\end{aligned}
+$$
+
+
+
+
+### Part b)
+
+From the canonical form and associated terms found in Part a), we know the natural parameter is 
+
+$$
+b(\pi) = \ln \frac{\pi_i}{1-\pi_i}
+$$
+
+### Part c)
+Because the given random variable is part of the exponential family and can be put into canonical form, we can use result 3.9 to find $E[Y_i]$.
+
+$$
+\begin{aligned}
+b\,'(\pi) &= \frac{d}{d\pi} \bigg( \ln \frac{\pi_i}{1-\pi_i}\bigg) \\
+\\
+&= \frac{1}{ \frac{\pi_i}{1-\pi_i} } *\frac{(\pi_i)'(1-\pi_i)-(1-\pi_i)'(\pi_i)}{(1-\pi_i)^2} \\
+\\
+&= \frac{1-\pi_i}{\pi_i} *\frac{(1)(1-\pi_i)-(-1)(\pi_i)}{(1-\pi_i)^2} \\
+\\
+&= \frac{1-\pi_i + \pi_i}{\pi_i(1-\pi_i)}\\
+\\
+&= \frac{1}{\pi_i(1-\pi_i)}\\
+\\
+c\,'(\pi) &= \frac{d}{d\pi} \ln(1-\pi_i)\\
+\\
+&= -\frac{1}{1-\pi_i}\\
+\\
+E[Y_i] &= E[a(Y_i)]\\
+\\
+&= \frac{-c\,'(\pi_i)}{b\,'(\pi_i)} \quad \quad \text{by result 3.9}\\
+\\
+&= -\frac{\frac{-1}{1-\pi_i}}{\frac{1}{\pi_i(1-\pi_i)}}\\
+\\
+&= \frac{\pi_i(1-\pi_i)}{1-\pi_i}\\
+\\
+&= \pi_i\\
+\\
+\therefore \quad E[Y_i] &= \pi_i
+\end{aligned}
+$$
+
+### Part d)
+We are given $g(\pi) = \log(\pi/(1-\pi)] = \boldsymbol{x}^T \boldsymbol{\beta}$. To show this is equivalent to the desired expression, we can solve for $\pi$.
+$$
+\begin{aligned}
+\log \bigg( \frac{\pi}{1-\pi} \bigg) &= \boldsymbol{x}^T \boldsymbol{\beta}\\
+\\
+\frac{\pi}{1-\pi} &= \exp(\boldsymbol{x}^T \boldsymbol{\beta})\\
+\\
+\pi &= (1-\pi)\exp(\boldsymbol{x}^T \boldsymbol{\beta})\\
+\\
+\pi &= \exp(\boldsymbol{x}^T \boldsymbol{\beta})-\pi\exp(\boldsymbol{x}^T \boldsymbol{\beta})\\
+\\
+\pi + \pi\exp(\boldsymbol{x}^T \boldsymbol{\beta}) &= \exp(\boldsymbol{x}^T \boldsymbol{\beta})\\
+\\
+\pi(1 + \exp(\boldsymbol{x}^T \boldsymbol{\beta})) &= \exp(\boldsymbol{x}^T \boldsymbol{\beta})\\
+\\
+\pi &= \frac{\exp(\boldsymbol{x}^T \boldsymbol{\beta})}{1 + \exp(\boldsymbol{x}^T \boldsymbol{\beta})}\\
+\end{aligned}
+$$
+
+Therefore the link function 
+$$
+\log \bigg( \frac{\pi}{1-\pi} \bigg) = \boldsymbol{x}^T \boldsymbol{\beta}
+$$
+is equivalent to modeling the probability $\pi$ as 
+
+$$
+\pi = \frac{\exp(\boldsymbol{x}^T \boldsymbol{\beta})}{1 + \exp(\boldsymbol{x}^T \boldsymbol{\beta})}
+$$
+
+
+### Part e)
+
+```{r}
+# Parameters
+beta1 = 1
+beta2 = 2
+
+# Generate values
+x = seq(1, 8,.01)
+pi_y = exp(beta1 + beta2*x)/(1+exp(beta1 + beta2*x))
+
+# Plot results
+plot(x, pi_y, "l")
+```
+
+This seems to suggest that as the amount of pesticide, x, increases, so does the probability of an insect dying. This trend seems quite rapid at first, but eventually levels out and slows before reaching a probability of 1 that an insect(s) will be killed by the pesticide.
+
+
+\newpage
+
+## Problem 11
+From 3.13 on page 55 of the textbook, we know the score statistic takes the form
+
+$$
+U = a(Y)b\,'(\theta)+c\,'(\theta)
+$$
+
+From problem 3.3 a), we know that while the Pareto distribution does not have canonical form, it is still part of the exponential family with
+
+$$
+a(y) = \ln y, \quad b\,(\theta) = -\theta, \quad c\,(\theta) = \ln \theta, \quad d(y) = -\ln y
+$$
+
+Thus finding $b\,'(\theta)$ and $c\,'(\theta)$ and substituting into the above expression will give us U.
+
+$$
+\begin{aligned}
+b\,'(\theta) &= \frac{d}{d\theta} (-\theta) = -1\\
+\\
+c\,'(\theta) &= \frac{d}{d\theta} (\ln \theta) = \frac{1}{\theta}\\
+\\
+&\Downarrow\\
+\\
+U &= a(Y)b\,'(\theta)+c\,'(\theta)\\
+\\
+&= (\ln Y)(-1)+\frac{1}{\theta}\\
+\\
+\therefore \quad U &= \frac{1}{\theta} -\ln (Y) 
+\end{aligned}
+$$
+
+From 3.15 on page 55 of the text, we know
+
+$$
+J = var(U) = \frac{ b\,''(\theta) c\,'(\theta) }{b\,'(\theta)} - c\,''(\theta)
+$$
+
+Finding $b\,''(\theta)$ and $c\,''(\theta)$ gives us
+
+$$
+\begin{aligned}
+b\,''(\theta) &= \frac{d}{d\theta} b\,'(\theta) = \frac{d}{d\theta} (-1) = 0\\
+\\
+c\,''(\theta) &= \frac{d}{d\theta} c\,'(\theta) = \frac{d}{d\theta} \bigg(\frac{1}{\theta}\bigg) = \frac{1}{\theta^2}
+\end{aligned}
+$$
+
+Substituting into 3.15 gives us,
+
+$$
+\begin{aligned}
+J &= var(U) \\
+\\
+&= \frac{ b\,''(\theta) c\,'(\theta) }{b\,'(\theta)} - c\,''(\theta)\\
+\\
+&= \frac{ (0)(1/\theta)}{-1}-\frac{1}{\theta^2}\\
+\\
+&= -\frac{1}{\theta^2}\\
+\\
+\therefore \quad J &= -\frac{1}{\theta^2}
+\end{aligned}
+$$
+
+Using result 3.13 on page 55, we can verify that $E[U] = 0$.
+
+$$
+\begin{aligned}
+E[U] &= E\big[ a(Y)b\,'(\theta)+c\,'(\theta) \big]\\
+\\
+&= b\,'(\theta)E\big[ a(Y)\big]+c\,'(\theta) &\text{by 3.13}\\
+\\
+&= (-1)\Bigg[ -\frac{c\,'(\theta)}{b\,'(\theta)} \Bigg] + \frac{1}{\theta} \\
+\\
+&= \frac{ 1/\theta }{-1} + \frac{1}{\theta}\\
+\\
+&= -\frac{1}{\theta} + \frac{1}{\theta}\\
+\\
+&=0\\
+\\
+\therefore \quad E[U] &= 0
+\end{aligned}
+$$
+
+Therefore,
+
+$$
+\boxed{U = \frac{1}{\theta} -\ln (Y), \quad J = -\frac{1}{\theta^2},\quad \text{and} \quad E[U] = 0 }
+$$
+
+\newpage
+
+# Chapter 4
+
+## Additional Problem
+
+> Additional Problem: Assume X represents loss which follows the exponential distribution with unknow lambda where E(X) = 1/lambda. Instead of having individual observations, you are told that there are 5 observations in the interval (0, 100) and 1 observation larger than 100.
+
+### Part a)
+To determine $\lambda_{mle}$, we first obtain the likelihood and log-likelihood functions within the context of the available data.
+$$
+\begin{aligned}
+L(\lambda \,|\text{ "data"}) &= [P(0<X<100)]^5*[P(X>100)]^1\\
+\\
+&= [P(0<X<100)]^5*[1-P(X \leq 100)]^1\\
+\\
+&= (1-e^{-100\lambda})^5[1-(1-e^{-100\lambda})]\\
+\\
+&= (1-e^{-100\lambda})^5(e^{-100\lambda})\\
+\\
+&\Downarrow\\
+\\
+l = \ln L &= \ln(1-e^{-100\lambda})^5+\ln (e^{-100\lambda})\\
+\\
+&= 5\ln\big(1-e^{-100\lambda}) -100\lambda \\
+\\
+\end{aligned}
+$$
+
+To maximize this, we find $dl/d\lambda$, set the result equal to zero, and solve.
+
+$$
+\begin{aligned}
+\frac{d}{d \lambda}l &= \frac{d}{d \lambda} 5\ln\big(1-e^{-100\lambda}) - \frac{d}{d \lambda} 100\lambda \\
+\\
+&= \frac{5}{1-e^{-100\lambda}} * 100e^{-100\lambda} \ - \ 100\\
+\\
+&= \frac{500}{(1-e^{-100\lambda}) e^{100\lambda}}-100\\
+\\
+&= \frac{500}{(e^{100\lambda}-1) }-100\\
+\\
+\frac{d}{d \lambda}l &= 0\\
+\\
+&\Downarrow\\
+\\
+0 &= \frac{500}{(e^{100\lambda}-1) }-100\\
+\\
+100 (e^{100\lambda}-1) &= 500\\
+\\
+e^{100\lambda}-1 &= 5\\
+\\
+e^{100\lambda} &= 6\\
+\\
+100\lambda &= \ln 6\\
+\\
+\lambda &= \frac{\ln 6}{100}\\
+\end{aligned}
+$$
+
+Using the second derivative test, we can check to see if this is a maximum or minimum.
+
+$$
+\begin{aligned}
+\frac{d^2}{d \lambda^2}l &= \frac{d}{d \lambda} \frac{dl}{d \lambda} \\
+\\
+&= \frac{d}{d \lambda} \Bigg[ \frac{500}{(e^{100\lambda}-1) }-100 \Bigg] \\
+\\
+&= \frac{ -50,000 e^{100\lambda} }{ (e^{100\lambda} - 1)^2 }\\
+\end{aligned}
+$$
+
+Substituting in the critical value $\lambda = (\ln 6)/100$ gives
+
+$$
+\begin{aligned}
+\frac{ -50,000 e^{100\lambda} }{ e^{100\lambda} - 1 } &= \frac{ -50,000 e^{100*(\ln 6)/100} }{ e^{100*(\ln 6)/100} - 1 }\\
+\\
+&= \frac{ -50,000 e^{\ln 6} }{ ( e^{\ln 6} - 1 )^2 }\\
+\\
+&= \frac{ -50,000 * 6 }{ ( 6 - 1 )^2 }\\
+\\
+&= -12000\\
+\\
+&<0
+\end{aligned}
+$$
+
+Since the result is less than zero, by the second derivative test the critical point represents a maximum. Therefore our value for $\lambda_{mle}$ is 
+
+$$
+\lambda_{mle} = \frac{\ln 6}{100} \approx 0.01791759
+$$
+
+
+
+### Part b)
+
+To determine $\lambda_{mle}$ numerically, we must first make a best guess by plotting the log-likelihood function.
+
+```{r}
+a = seq(0,.2,.0001)
+l.a = 5*log(1-exp(-100*a))-100*a
+plot(a, l.a, "l")
+```
+
+Examining the plot, the maximum of the log-likelihood seems to occur around 0.02. Taking this as our initial guess, we use the Newton Rapson method as presented in class, making two significant changes. First, U.cur is set to the $U = \frac{d}{d\lambda} \ l$ found earlier:
+
+$$
+U = \frac{d}{d\lambda} \ l = \frac{500}{e^{100\lambda}-1}-100
+$$
+
+Similarly, we set Up.cur to the expression found for $U'$:
+
+$$
+U' = \frac{d^2}{d \lambda^2} \, l = \frac{ -50,000 e^{100\lambda} }{ (e^{100\lambda} - 1)^2 }
+$$
+
+
+
+```{r}
+theta.cur = 0.02 # Initial guess for our parameter of interest (lambda)
+theta.NR = theta.cur
+
+d = 5
+while(d > 10^(-5)){
+  U.cur = 500/(exp(100*theta.cur)-1)-100  # Our U expression
+  Up.cur = -50000*exp(100*theta.cur)/((exp(100*theta.cur)-1)^2)   # Our U' expression
+  theta.nxt = theta.cur - U.cur/Up.cur
+  d = abs(theta.cur - theta.nxt)
+  theta.cur = theta.nxt
+  theta.NR = c(theta.NR, theta.cur)
+}
+
+# Output results. Note that the last one in the list will be our approximation
+theta.NR
+```
+
+The final result of $\lambda_{mle} = 0.01791759$ is the same as the one found analytically, suggesting our numeric approach works.
+
+\newpage
+
+# Chapter 6
+
+## Problem 4
+
+### Method 1
+
+We are given a dataset containing cholesterol measurements for thirty women along with their age and BMI, an expression that is sometimes used to express a person's weight while taking into account their height: $(weight \ in \ kg)/(height \ in \ m)^2$. Previous research has shown that serum cholesterol is associated with age, so to use multiple linear regression to test if serum cholesterol is also related to BMI in the presence of age we can create and then compare two models: the first looks at the relationship between serum cholesterol and age alone using this data, and the second looks at the relationship between serum cholesterol, age and BMI.
+
+The first model then looks at serum cholesterol as $Y$ and assumes it is linearly related to age, $x_1$:
+$$
+E \big[ Y_i \big] = \beta_0 + \beta_1x_{i1}
+$$
+
+Putting this into matrix form, for N = (the number of observations) = 30, we have
+
+$$
+\boldsymbol{y}=
+\begin{bmatrix}
+Y_1 \\
+Y_2 \\
+\vdots \\
+Y_N
+\end{bmatrix},
+\quad
+\boldsymbol{X_0}=
+\begin{bmatrix}
+1 & x_{11} \\
+1 & x_{21} \\
+\vdots & \vdots \\
+1 & x_{N1}
+\end{bmatrix}
+\text{ and }
+\boldsymbol{ \beta_0 } =
+\begin{bmatrix}
+\beta_0 \\
+\beta_1 \\
+\end{bmatrix}
+$$
+
+With the column of ones in the $\boldsymbol{X}$ matrix allowing for the intercept term.
+
+Our second model is quite similar. It looks at serum cholesterol as $Y$ and assumes that it is linearly related to both age, $x_1$, and BMI, $x_2$: 
+
+$$
+E \big[ Y_i \big] = \beta_0 + \beta_1x_{i1} + \beta_2x_{i2}
+$$
+
+Putting this into matrix form with N = (the number of observations) = 30, we get:
+
+$$
+\boldsymbol{ y }=
+\begin{bmatrix}
+Y_1 \\
+Y_2 \\
+\vdots \\
+Y_N
+\end{bmatrix},
+\quad
+\boldsymbol{ X_1 }=
+\begin{bmatrix}
+1 & x_{11} & x_{12} \\
+1 & x_{21} & x_{22} \\
+\vdots & \vdots \\
+1 & x_{N1} & x_{N2}
+\end{bmatrix}
+\text{ and }
+\boldsymbol{ \beta_1 } =
+\begin{bmatrix}
+\beta_0 \\
+\beta_1 \\
+\beta_2 
+\end{bmatrix}
+$$
+
+We can then find our estimates for $\boldsymbol{ \beta_0 }$, $\boldsymbol{ b_0 }$, as follows:
+
+$$
+\begin{aligned}
+\boldsymbol{ X_0b_0 } &= \boldsymbol{y} \\
+\\
+\boldsymbol{ X_0^T \ X_0 \ b_0 } &= \boldsymbol{X_0^T \ y} \\
+\\
+\boldsymbol{ (X_0^T \ X_0)^{-1} X_0^T \ X_0 \ b_0 } &= \boldsymbol{(X_0^T \ X_0)^{-1} X_0^T \ y} \\
+\\
+\boldsymbol{ b_0 } &= \boldsymbol{(X_0^T \ X_0)^{-1} X_0^T \ y} \\
+\end{aligned}
+$$
+
+
+And following the same steps for $\boldsymbol{ b_1 }$
+
+$$
+\begin{aligned}
+\boldsymbol{ X_1 b_1 } &= \boldsymbol{y} \\
+\\
+\boldsymbol{ X_1^T \ X_1 \ b_1 } &= \boldsymbol{X_1^T \ y} \\
+\\
+\boldsymbol{ (X_1^T \ X_1)^{-1} X_1^T \ X_1 \ b_1 } &= \boldsymbol{(X_1^T \ X_1)^{-1} X_1^T \ y} \\
+\\
+\boldsymbol{ b_1 } &= \boldsymbol{(X_1^T \ X_1)^{-1} X_1^T \ y} \\
+\end{aligned}
+$$
+
+Using the formula presented on page 100, we can find the F-statistic as follows,
+
+$$
+\begin{aligned}
+S_0 &= \boldsymbol{y}^T\boldsymbol{y} - \boldsymbol{b_0^T X_0^T \boldsymbol{y}} \\
+\\
+S_1 &= \boldsymbol{y}^T\boldsymbol{y} - \boldsymbol{b_1^T X_1^T \boldsymbol{y}} \\
+\\
+F &= \frac{ S_0 - S_1 }{ p-q } \bigg/ \frac{ S_1 }{ N-p }
+\end{aligned}
+$$
+
+We can then use the following code to perform the necessary matrix algebra and find our F-statistic.
+
+
+```{r}
+# Load data into dataframe
+chol_df = data.frame(
+  CHOL = c(5.94,4.71,5.86,6.52,6.8,5.23,4.97,8.78,5.13,6.74,5.95,5.83,5.74,4.92,6.69,6.48,8.83,5.1,5.81,4.65,6.82,6.28,5.15,2.92,9.27,5.57,4.92,6.72,5.57,6.25),
+  Age = c(52,46,51,44,70,33,21,63,56,54,44,71,39,58,58,65,76,47,43,30,58,78,49,36,67,42,29,33,42,66),
+  BMI = c(20.7,21.3,25.4,22.7,23.9,24.3,22.2,26.2,23.3,29.2,22.7,21.9,22.4,20.2,24.4,26.3,22.7,21.5,20.7,18.9,23.9,24.3,23.8,19.6,24.3,22,22.5,24.1,22.7,27.3)
+)
+
+# Define variables and vectors used in both cases
+y <- c(chol_df$CHOL)  # Construct y vector
+N = length(y)
+ones <- rep(1, N) # Vector of ones
+
+
+# Calculations for Age alone
+X0 <- matrix(c(ones, chol_df$Age), ncol = 2) # Construct X matrix
+q = 2 # Degrees of freedom
+X0.y = t(X0) %*% y  # Calculate x^T*y
+X0.t.X0 = t(X0) %*% X0  # x^t*x
+b0 = solve(X0.t.X0) %*% X0.y
+
+
+# Calculations including BMI and Age
+X1 <- matrix(c(ones, chol_df$Age, chol_df$BMI), ncol = 3)
+p = 3 # Degrees of freedom
+X1.y = t(X1) %*% y  # Calculate x^T*y
+X1.t.X1 = t(X1) %*% X1  # x^t*x
+b1 = solve(X1.t.X1) %*% X1.y
+
+# Calculate the F statistic
+S0 = t(y) %*% y - t(b0) %*% t(X0) %*% y
+S1 = t(y) %*% y - t(b1) %*% t(X1) %*% y
+
+Fstat = ( (S0 - S1)/(p-q) ) / ( (S1)/(N-p) )
+
+Fstat
+
+
+```
+
+An F-statistic of 5.147385 is significant with respect to the F(1, 27) distribution, suggesting that cholesterol level is positively associated with body mass index.
+
+In example 6.3 we examined examine some individual parts of the calculations. Something similar can be done here by calling the various results. Beginning with our estimates, we see that our $\boldsymbol{b_0}$ is:
+
+```{r}
+b0
+```
+
+while our $\boldsymbol{b_1}$ is:
+```{r}
+b1
+```
+
+Our $\boldsymbol{X_0^Ty}$ is:
+
+```{r}
+X0.y
+```
+
+
+While our $\boldsymbol{X_1^Ty}$ is:
+```{r}
+X1.y
+```
+
+
+Our $\boldsymbol{X_0^TX_0}$s is:
+
+```{r}
+X0.t.X0 
+```
+
+Our $\boldsymbol{X_1^TX_1}$s is:
+
+```{r}
+X1.t.X1 
+```
+
+Lastly, we see that our inverse matrices are:
+
+$(\boldsymbol{X_0^TX_0})^{-1}$:
+```{r}
+solve(X0.t.X0)
+```
+
+
+$(\boldsymbol{X_1^TX_1})^{-1}$s:
+```{r}
+solve(X1.t.X1)
+```
+
+
+
+
+### Method 2
+
+We can create a similar linear model to our second using the builtin lm() function. 
+
+```{r}
+m = lm(chol_df$CHOL ~ chol_df$Age + chol_df$BMI) # Create a model using the lm function
+summary(m) # Output a summary of the results
+
+```
+
+This summary gives us a great deal of information on the model created as a whole, and we can even see that the estimates are the same or at least very close to those wefound earlier. But, one drawback is that the include F-statistic in the last line does not measure what we want to measure. Here it is looking at the overall model, while previously we were looking at the association of BMI with serum cholesterol when age was already included as a factor. One way to get this information is to call the builtin anova() function.
+
+
+
+```{r}
+anova(m) # Output ANOVA table for model created with lm
+```
+
+Here we can see that the F-value associated with BMI is the same as that found using our earlier approach: 5.1474.
+
+
+
+
+
+
+
+

@@ -1,0 +1,611 @@
+---
+title: "Math 359: Assignment 1"
+author: "Donald 'DJ' Berry"
+date: "May 25, 2021"
+output:
+  pdf_document:
+    toc: true
+  html_notebook: default
+  word_document: default
+---
+\newpage
+
+# Setup and Running
+This R notebook requires formatR. The first chunk includes code for importing and, if necessary, installing this library. The install code is commented out by default.
+
+If no code appears after opening the .RMD file in RStudio, it is likely there is an encoding problem. This should be fixed by navigating to File > Reopen with encoding and in the window that appears selecting "UTF-8" before clicking Ok. The notebook should reload with all content. Additionally, individual chunks can be run independently of one another, although I recommend running the entire notebook at least once to ensure all the necessary functions and variables have been loaded.
+```{r}
+## Import and Install necessary libraries
+# install.packages("formatR")     # Install the formatR library package if needed
+library(formatR)                  # Import formatR
+```
+
+
+
+```{r echo=TRUE}
+# Make R code wrap throughout the document
+library(knitr)
+opts_chunk$set(tidy.opts=list(width.cutoff=60),tidy=TRUE)
+```
+
+
+\newpage
+
+# Chapter 2
+
+## Problem 6
+
+We are given that X is a continuous random variable with the below probability distribution function (PDF).
+
+$$
+f(x)=cx, \quad 0<x<1
+$$
+
+By the axioms of probability,
+
+$$
+P\{X > 1/2 \} + P\{X \leq 1/2 \} = 1
+$$
+
+$$
+P\{X > 1/2 \} = 1 - P\{X \leq 1/2 \} 
+$$
+
+$$
+= 1 - \int_{-\infty}^{\frac{1}{2}}f(x)\, \mathrm{d}x
+$$
+
+Then because the PDF is defined for $0 < x < 1/2$, the lower bound of integration becomes zero and we can simplify the integral, noting that *c* is a constant.
+$$
+= \quad 1 - \int_{0}^{\frac{1}{2}}cx\, \mathrm{d}x \quad = \quad 1 - \frac{cx^2}{2}\bigg|_{0}^{\frac{1}{2}} \quad = \quad 1 - \Bigg[\frac{c\,(\frac{1}{2})^2}{2} - \frac{c\,(0)^2}{2} \Bigg]
+$$
+
+$$
+= \quad 1 - \frac{c\,(\frac{1}{4})}{2} \quad = \quad 1 - \frac{c}{8}
+$$
+
+
+We therefore arrive at,
+$$
+P\{X > 1/2 \} \, = \, 1 - \frac{c}{8}
+$$
+
+We can find $c$ by recognizing that $0 < x < 1$ and $f(x)$ being the probability density function of $X$ together imply $\int_0^1 f(x) \, \mathrm{d}x = 1$. We can then evaluate the integral and solve for $c$.
+
+$$
+\int_0^1 f(x) \, \mathrm{d}x \quad = \quad \int_0^1 cx \, \mathrm{d}x \quad = \quad \frac{1}{2}cx^2 \bigg|_0^1 \quad = \quad \frac{c}{2}\bigg[(1)^2-(0)^2 \bigg] \quad = \quad \frac{c}{2}
+$$
+
+$$
+\int_0^1f(x) \, \mathrm{d}x = 1 \quad \Rightarrow \quad \frac{c}{2} = 1 \quad \Rightarrow \quad  c = 2
+$$
+
+Substituting, we can then find $P\{X > 1/2 \}$.
+
+$$
+{ P\{X > 1/2 \} \, = \, 1 - \frac{c}{8} \, = \, 1 - \frac{2}{8} } \, = \, \frac{3}{4}
+$$
+
+Therefore,
+
+$$
+\boxed{ P\{X > 1/2 \} \, = \, \frac{3}{4} }
+$$
+
+\newpage
+
+## Problem 9
+
+By the definition of expectation for continuous random variables on page 11, we know
+$$
+E[X] = \int_{-\infty}^{\infty} x f(x) \, \mathrm{d}x
+$$
+
+where $f(x)$ is the probability density function (PDF) of $X$. Substituting the definition from problem 6), the above becomes 
+
+$$
+= \quad \int_{-\infty}^{\infty} x(cx) \, \mathrm{d}x \quad = \quad \int_{-\infty}^{\infty} cx^2 \, \mathrm{d}x
+$$
+
+Then because the PDF is defined for $0 < x < 1$, the bounds of integration become
+
+$$
+= \int_{0}^{1} cx^2 \, \mathrm{d}x
+$$
+
+We can then simplify the integral.
+
+$$
+= c\int_{0}^{1} x^2 \, \mathrm{d}x \quad = \quad c \, \bigg( \frac{x^3}{3} \bigg) \Bigg|_{0}^{1} \quad = \quad c \, \bigg( \frac{(1)^3}{3} - \frac{(0)^3}{3} \bigg) \quad = \quad c \, \bigg( \frac{1}{3} \bigg)
+$$
+
+From Problem 6 we know $c = 2$. Substituting, we arrive at
+
+$$
+\boxed{ E[X] = \frac{2}{3} }
+$$
+
+\newpage
+
+## Problem 19
+
+### Part a)
+
+We are given that X is a Poisson random variable with parameter $\lambda$. From page 10 we know the definition of the expected value of a discrete random value is as follows
+
+$$
+E[X] = \sum_{i}x_i P\{ X = x_i \}
+$$
+
+From page 19, we know the probability mass function (PMF) of a Poisson random variable with parameter $\lambda$ is
+
+$$
+p_i = P\{ X = i \} = e^{-\lambda} \frac{\lambda^i}{i!}, \quad i = 0, \, 1, \, 2 \, . . . 
+$$
+
+Using these definitions with the given random variable, it then follows
+
+$$
+E[X] = \sum_{x = 0}^{n}x e^{-\lambda} \frac{\lambda^x}{x!}
+$$
+
+$$
+= e^{-\lambda} \sum_{x = 0}^{n} \frac{x*\lambda*\lambda^{(x-1)}}{x*(x-1)!}
+$$
+
+$$
+= \lambda e^{-\lambda} \sum_{x = 0}^{n} \frac{\lambda^{(x-1)}}{(x-1)!}
+$$
+
+The summation $\sum_{x = 0}^{n} \frac{\lambda^{(x-1)}}{(x-1)!}$ is equal to $e^{\lambda}$, thus
+
+$$
+= \lambda e^{-\lambda} *e^{\lambda} = \lambda
+$$
+
+Therefore,
+
+$$
+\boxed{ E[X] = \lambda }
+$$
+
+### Part b)
+
+From the definition on page 13, 
+
+$$
+Var[X] = E[X^2]-E^2[X]
+$$
+From 19a), this becomes
+
+$$
+Var[X] = E[X^2]-\lambda^2
+$$
+
+We can now proceed to find $E[X^2]$ using the definition of expectation for discrete random variables.
+
+$$
+E[X^2] = \sum_{x=0}^n x^2 e^{-\lambda} \frac{\lambda^x}{x!}
+$$
+
+$$
+= e^{-\lambda} \sum_{x=0}^n \frac{x^2 * \lambda * \lambda^{(x-1)}}{x(x-1)!}
+$$
+
+$$
+= \lambda e^{-\lambda} \sum_{x=0}^n \frac{x \lambda^{(x-1)}}{(x-1)!}
+$$
+
+$$
+= \lambda e^{-\lambda} \sum_{x=0}^n \frac{(x-1+1) \lambda^{(x-1)}}{(x-1)!}
+$$
+
+Letting $y = x - 1$, we can substitute and simplify.
+
+$$
+= \lambda e^{-\lambda} \sum_{y=0}^n \frac{(y+1) \lambda^y}{y!}
+$$
+
+$$
+= \lambda e^{-\lambda} \bigg[ \sum_{y=0}^n \frac{y \lambda^y}{y!} + \sum_{y=0}^n \frac{\lambda^y}{y!} \bigg]
+$$
+
+$$
+= \lambda e^{-\lambda} \bigg[ \lambda \sum_{y=0}^n \frac{y \lambda^{(y-1)}}{y(y-1)!} + e^{\lambda} \bigg]
+$$
+
+$$
+= \lambda e^{-\lambda} \bigg[ \lambda \sum_{y=0}^n \frac{ \lambda^{(y-1)}}{(y-1)!} + e^{\lambda} \bigg]
+$$
+
+$$
+= \lambda e^{-\lambda} ( \lambda e^{\lambda} + e^{\lambda} )
+$$
+
+$$
+= \lambda^2 + \lambda
+$$
+
+Substituting gives us the following,
+$$
+Var[X] \, = \, E[X^2]-\lambda^2 \, = \, \lambda^2 + \lambda - \lambda^2 \, = \, \lambda
+$$
+
+Therefore,
+
+$$
+\boxed{ Var[X] \, = \, \lambda }
+$$
+
+\newpage
+
+## Problem 22
+
+We are given that X is a Geometric random variable with parameter p. Then from page 20 of the textbook,
+
+$$
+P\{ X>n \} \, = \, P\{ X=n+1 \} + P\{ X=n+2 \} + P\{ X=n+3 \} + \, . . .
+$$
+
+$$
+ = \, p(1-p)^{n+1-1} + p(1-p)^{n+2-1} + p(1-p)^{n+3-1} + \, . . .
+$$
+
+$$
+ = \, p(1-p)^{n} + p(1-p)^{n+1} + p(1-p)^{n+2} + \, . . .
+$$
+
+$$
+ = \, p(1-p)^{n} \big[ 1 + (1-p) + (1-p)^2 + \, . . . \big]
+$$
+
+$$
+ = \, p(1-p)^{n} \sum_{i=0}^{\infty} (1-p)^i
+$$
+
+Because $0 < p < 1$ implies $0 < 1 - p < 1$, the above summation represents a convergent geometric series. It then follows,
+
+$$
+ = \, p(1-p)^{n} \frac{1}{1-(1-p)} \quad = \quad p(1-p)^{n} \frac{1}{p} 
+$$
+
+Therefore, 
+
+$$
+\boxed{P\{ X>n \} \, = \, (1-p)^{n}}
+$$
+
+
+
+\newpage
+
+# Chapter 3
+
+The below function takes in results from some of the Chapter 3 problems and outputs a formatted and wrapped string.
+```{r, tidy=TRUE, tidy.opts=(width.cutoff=60)}
+# This function takes in the number of random numbers generated, the number of decimal places to round to, and a simulation result, and prints the result using wrapped text.
+output_result <- function(n, rnd, theta){
+  result <- paste0("An approximation of the integral using ", prettyNum(n, big.mark = ",", scientific = FALSE), " generated random numbers and rounded to ", rnd, " places is ", round(theta, rnd))
+  cat(strwrap(result, width = 60), sep = '\n')
+}
+
+```
+
+
+## Problem 5
+
+We are asked to approximate the following integral using simulation:
+$$
+\theta = \int_{-2}^2e^{x+x^2}\, \mathrm{d}x
+$$
+
+We first perform a change of variable to give us upper and lower bounds of 0 and 1. Letting $a$ be our current lower bound of integration and $b$ our current upper bound of integration, we can use the formula provided on page 39 of the textbook to arrive at the following.
+
+$$
+y = \frac{x-a}{b-a}=\frac{x-(-2)}{2-(-2)}=\frac{x+2}{4}
+$$
+
+Solving the above for x then gives us:
+
+$$
+y = \frac{x+2}{4} \quad \Rightarrow \quad 4y = x+2 \quad \Rightarrow \quad x = 4y-2
+$$
+
+Lastly, we can use the second formula from page 39 to find dy.
+$$
+\mathrm{d}y = \frac{\mathrm{d}x}{b-a}=\frac{\mathrm{d}x}{2-(-2)}=\frac{\mathrm{d}x}{4}
+$$
+
+We can now perform the necessary change of variable using the above results.
+$$
+\int_{-2}^2e^{x+x^2}\, \mathrm{d}x\, =\, 4\int_{-2}^2e^{x+x^2}\, \frac{1}{4}\,\mathrm{d}x\, =\, 4\int_{0}^1e^{(4y-2)+(4y-2)^2}\, \mathrm{d}y
+$$
+
+Simplifying the exponent gives the following:
+
+$$
+\theta = 4\int_{0}^1e^{16y^2-12y+2}\, \mathrm{d}y
+$$
+
+Or writing in the format presented on page 39,
+$$
+\theta = 4\int_{0}^1 h(y) \, \mathrm{d}y,\quad h(y)= e^{16y^2-12y+2}
+$$
+Then if U is a uniformly distributed random variable over (0,1), we can express theta as
+
+$$
+\theta = E[h(U)]
+$$
+
+We can then use this to simulate a solution to the indicated integral.
+
+```{r echo=TRUE}
+## Simulate Integral for Problem 5
+
+# Set random seed for reproducibility
+set.seed(1003001816)
+
+# Simulation
+n = 10000                   # Number of random numbers to generate
+u = runif(n, 0, 1)          # Generate uniform(0,1) random numbers
+y = exp(16*u^2 - 12*u + 2)
+theta = 4*mean(y)
+
+# Output result
+rnd = 5                     # Number of places to round to
+output_result(n, rnd, theta)
+
+```
+
+\newpage
+
+## Problem 6
+
+Using the formulas on page 39 again, we get the following
+
+$$
+y = \frac{1}{x+1}, \quad \mathrm{d}y = -\frac{\mathrm{d}x}{(x+1)^2}=-y^2 \, \mathrm{d}x
+$$
+
+We can then solve for $x$.
+
+$$
+y = \frac{1}{x+1} \, \Rightarrow \, y(x+1)=1 \, \Rightarrow \, x+1 = \frac{1}{y}
+$$
+
+$$
+x = \frac{1}{y} - 1
+$$
+
+We can then substitute into the given integral.
+
+$$
+\int_1^0 \bigg( \frac{1}{y} - 1 \bigg) \bigg[ 1+\bigg( \frac{1}{y} - 1 \bigg)^2 \bigg]^{-2} \bigg( -\frac{1}{y^2} \bigg) (-y^2) \, \mathrm{d}x
+$$
+
+
+$$
+= \int_1^0 \bigg( \frac{1}{y} - 1 \bigg) \bigg[ 1+\bigg( \frac{1}{y} - 1 \bigg)^2 \bigg]^{-2} \bigg( -\frac{1}{y^2} \bigg) \, \mathrm{d}y
+$$
+
+$$
+= \int_0^1 \bigg( \frac{1}{y} - 1 \bigg) \bigg[ 1+\bigg( \frac{1}{y} - 1 \bigg)^2 \bigg]^{-2} \bigg( \frac{1}{y^2} \bigg) \, \mathrm{d}y
+$$
+
+We can then simulate the integral using the following code.
+
+```{r}
+## Simulate Integral for Problem 6
+
+# Set random seed for reproducibility
+set.seed(-154841484)
+
+# Simulation
+n = 10000   # Number of random numbers to generate
+u = runif(n, 0, 1)    # Generate uniform(0,1) random numbers
+y = ((1/u)-1)*((1+((1/u)-1)^2)^(-2))*(1/u^2)
+theta = mean(y)
+
+# Output result
+rnd = 5                     # Number of decimal places to round to
+output_result(n, rnd, theta)
+```
+
+We can find the exact value for this integral using the following u-substitution
+
+$$
+u = 1+x^2, \quad \mathrm{d}u = 2x \mathrm{d}x
+$$
+
+$$
+\int_0^{\infty} x(1+x^2)^{-2} \,\mathrm{d}x \quad = \quad \frac{1}{2} \int_0^\infty (1+x^2)^{-2}\,2x \,\mathrm{d}x
+$$
+
+And after making the substitution the integral becomes,
+
+$$
+=\frac{1}{2} \int_{\alpha}^{\beta} (u)^{-2} \,\mathrm{d}u
+$$
+
+$$
+=\frac{1}{2} (-u^{-1}) \,\bigg|_{\alpha}^{\beta}
+$$
+
+$$
+= \quad \frac{1}{2} [-(1+x^2)]^{-1} \,\bigg|_0^\infty \quad = \quad \frac{1}{2} \bigg( \frac{-1}{1+x^2} \bigg) \,\bigg|_0^\infty \quad = \quad \frac{1}{2} \bigg[ 0 - \frac{-1}{1} \bigg]
+$$
+
+Therefore, the exact integral is
+$$
+\int_0^\infty x(1+x^2)^{-2} \,\mathrm{d}x \quad = \quad \frac{1}{2} \quad = \quad 0.5
+$$
+
+\newpage
+
+## Problem 8 
+
+We can simulate the integral
+
+$$
+\int_0^1 \int_0^1 exp(x+y)^2 \, \mathrm{d}y \, \mathrm{d}x
+$$
+
+using the following code.
+
+```{r}
+## Simulate Integral for Problem 8
+
+# Set random seed for reproducibility
+set.seed(-1834409684)
+
+# Simulation
+n = 10000   # Number of random numbers to generate
+u_x = runif(n, 0, 1)    # Generate uniform(0,1) random numbers for X
+u_y = runif(n, 0, 1)    # Generate uniform (0,1) random numbers for Y
+h = exp((u_x + u_y)^2)
+theta = mean(h)
+
+# Output result
+rnd = 5                     # Number of decimal places to round to
+output_result(n, rnd, theta)
+
+```
+
+\newpage
+
+## Problem 11
+
+### Part a)
+
+$$
+Cov\bigg(U,\, \sqrt{1-U^2} \bigg) 
+$$
+The following code simulates the above expression.
+
+```{r}
+## Simulate expression from 11a)
+
+# Set random seed for reproducibility
+set.seed(584353558)
+
+# Simulation
+n = 10000             # Number of random numbers to generate
+u = runif(n, 0, 1)    # Generate uniform(0,1) random numbers
+h = cov(u, sqrt(1-u^2))
+theta = mean(h)
+
+# Output result
+rnd = 5
+
+result <- paste0("An approximation of the expression using ", prettyNum(n, big.mark = ",", scientific = FALSE), " generated random numbers and rounded to ", rnd, " places is ", round(theta, rnd))
+
+cat(strwrap(result, width = 60), sep = '\n')
+```
+
+
+### Part b)
+
+$$
+Cov\bigg(U^2,\, \sqrt{1-U^2} \bigg) 
+$$
+
+The following code simulates the above expression
+```{r}
+## Simulate expression from 11b)
+
+# Set random seed for reproducibility
+set.seed(1028302929)
+
+# Simulation
+n = 10000   # Number of random numbers to generate
+u = runif(n, 0, 1)    # Generate uniform(0,1) random numbers
+h = cov(u^2, sqrt(1-u^2))
+theta = mean(h)
+
+# Output result
+rnd = 5
+
+result <- paste0("An approximation of the expression using ", prettyNum(n, big.mark = ",", scientific = FALSE), " generated random numbers and rounded to ", rnd, " places is ", round(theta, rnd))
+
+cat(strwrap(result, width = 60), sep = '\n')
+
+```
+
+\newpage
+
+## Problem 12
+
+This chunk of code defines functions used in parts a-c.
+
+```{r}
+# This function takes in the desired number of experiments and returns the number of generated uniform (0,1) values required to sum > 1
+problem_twelve <- function(n){
+  N <- numeric(n)   # Vector to hold experiment values
+
+  # This loop runs through the experiment n times
+  for (i in 1:n) {
+    a = 0               # Tracks the sum of values
+    count = 0           # Tracks the number of loops required
+    
+    # Loop until sum > 1
+    while(a<=1){
+      a = a + runif(1,0,1)
+      count = count + 1
+    }
+    
+    N[i] = count
+  }
+  
+  return(mean(N))
+  
+}
+
+
+# This function takes in the result of parts a-c and prints wrapped string for pdf output.
+output_result_twelve <- function(n, rnd, mean_N){
+  result <- paste0("An approximation of E[N] with ", prettyNum(n, big.mark = ",", scientific = FALSE), " values and rounded to ", rnd, " decimal places is ", round(mean_N, rnd))
+  cat(strwrap(result, width = 60), sep = '\n')
+}
+```
+
+
+### Part a)
+```{r}
+# Set random seed for reproducibility
+set.seed(-866281464)
+
+n = 100       # Number of values to generate
+rnd = 5       # Number of decimal places to round to
+twelve_a = problem_twelve(n)              # Find an approximation of E[N]
+output_result_twelve(n, rnd, twelve_a)    # Output results
+```
+
+### Part b)
+
+```{r}
+# Set random seed for reproducibility
+set.seed(1874916806)
+
+n = 1000       # Number of values to generate
+rnd = 5        # Number of decimal places to round to
+twelve_b = problem_twelve(n)              # Find an approximation of E[N]
+output_result_twelve(n, rnd, twelve_b)    # Output results
+```
+
+### Part c)
+
+```{r}
+# Set random seed for reproducibility
+set.seed(1874916806)
+
+n = 10000      # Number of values to generate
+rnd = 5        # Number of decimal places to round to
+twelve_c = problem_twelve(n)              # Find an approximation of E[N]
+output_result_twelve(n, rnd, twelve_c)    # Output results
+```
+
+### Part d)
+
+Multiple runs of parts a-c above with no random seed set gave results around $e \approx 2.718282$. Extending the number of generated values to $n = 1,000,000$ produces values even closer to $e$. This seems to suggest that $E[N] = e$.
+
+
